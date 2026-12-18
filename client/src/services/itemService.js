@@ -1,0 +1,53 @@
+import api from './api';
+
+export const itemService = {
+  async list(params = {}) {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+    );
+    const { data } = await api.get('/items', { params: cleanParams });
+    return data.data;
+  },
+
+  async listMy(params = {}) {
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
+    );
+    const { data } = await api.get('/items/my', { params: cleanParams });
+    return data.data;
+  },
+
+  async getById(id) {
+    const { data } = await api.get(`/items/${id}`);
+    return data.data.item;
+  },
+
+  async getMatches(id) {
+    const { data } = await api.get(`/items/${id}/matches`);
+    return data.data.matches;
+  },
+
+  async create(formData) {
+    const { data } = await api.post('/items', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data.data.item;
+  },
+
+  async update(id, formData) {
+    const { data } = await api.patch(`/items/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data.data.item;
+  },
+
+  async updateStatus(id, status) {
+    const { data } = await api.patch(`/items/${id}/status`, { status });
+    return data.data.item;
+  },
+
+  async remove(id) {
+    const { data } = await api.delete(`/items/${id}`);
+    return data;
+  },
+};

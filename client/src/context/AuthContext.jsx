@@ -1,0 +1,89 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { authService } from '../services/authService';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    const initAuth = async () => {
+      const token = localStorage.getItem('cf_token');
+      if (!token) {
+        if (isMounted) setIsLoading(false);
+        return;
+      }
+      try {
+        const currentUser = await authService.getMe();
+        if (isMounted) setUser(currentUser);
+      } catch {
+        localStorage.removeItem('cf_token');
+        if (isMounted) setUser(null);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    initAuth();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const login = async (credentials) => {
+    const { user: loggedInUser, token } = await authService.login(credentials);
+    localStorage.setItem('cf_token', token);
+    setUser(loggedInUser);
+    return loggedInUser;
+  };
+
+  const register = async (payload) => {
+    const { user: registeredUser, token } = await authService.register(payload);
+    localStorage.setItem('cf_token', token);
+    setUser(registeredUser);
+    return registeredUser;
+  };
+
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // Clear local session even if request fails
+    } finally {
+      localStorage.removeItem('cf_token');
+      setUser(null);
+    }
+  };
+
+  const refreshUser = async () => {
+    const currentUser = await authService.getMe();
+    setUser(currentUser);
+    return currentUser;
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        isAdmin: user?.role === 'ADMIN',
+        isLoading,
+        login,
+        register,
+        logout,
+        refreshUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
+}

@@ -1,0 +1,94 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { FeedSkeleton } from './components/skeletons';
+import MainLayout from './layouts/MainLayout';
+import ProtectedRoute from './routes/ProtectedRoute';
+
+const HomePage = lazy(() => import('./pages/Home/HomePage'));
+const LostItemsPage = lazy(() => import('./pages/LostItems/LostItemsPage'));
+const FoundItemsPage = lazy(() => import('./pages/FoundItems/FoundItemsPage'));
+const ItemDetailsPage = lazy(() => import('./pages/ItemDetails/ItemDetailsPage'));
+const CreateItemPage = lazy(() => import('./pages/CreateItem/CreateItemPage'));
+const MyReportsPage = lazy(() => import('./pages/MyReports/MyReportsPage'));
+const ProfilePage = lazy(() => import('./pages/Profile/ProfilePage'));
+const AuthPage = lazy(() => import('./pages/Authentication/AuthPage'));
+const MessagesPage = lazy(() => import('./pages/Messages/MessagesPage'));
+const NotificationsPage = lazy(() => import('./pages/Notifications/NotificationsPage'));
+const AdminPage = lazy(() => import('./pages/Admin/AdminPage'));
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<FeedSkeleton count={2} />}>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/lost" element={<LostItemsPage />} />
+            <Route path="/found" element={<FoundItemsPage />} />
+            <Route path="/items/:id" element={<ItemDetailsPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+
+            <Route
+              path="/create"
+              element={
+                <ProtectedRoute>
+                  <CreateItemPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/items/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <CreateItemPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-reports"
+              element={
+                <ProtectedRoute>
+                  <MyReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <ProtectedRoute>
+                  <MessagesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
