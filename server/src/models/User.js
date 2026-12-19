@@ -59,6 +59,23 @@ module.exports = (sequelize) => {
         type: DataTypes.DATE,
         allowNull: true,
       },
+      passwordResetToken: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      passwordResetExpires: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      googleId: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      authProvider: {
+        type: DataTypes.ENUM('EMAIL', 'GOOGLE'),
+        allowNull: false,
+        defaultValue: 'EMAIL',
+      },
     },
     {
       tableName: 'users',
@@ -76,6 +93,8 @@ module.exports = (sequelize) => {
   User.prototype.toSafeJSON = function toSafeJSON() {
     const values = this.get({ plain: true });
     delete values.passwordHash;
+    delete values.passwordResetToken;
+    delete values.passwordResetExpires;
     return values;
   };
 

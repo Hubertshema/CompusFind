@@ -11,6 +11,11 @@ export const authService = {
     return data.data;
   },
 
+  async googleAuth({ credential }) {
+    const { data } = await api.post('/auth/google', { credential });
+    return data.data;
+  },
+
   async logout() {
     const { data } = await api.post('/auth/logout');
     return data;
@@ -19,6 +24,29 @@ export const authService = {
   async getMe() {
     const { data } = await api.get('/auth/me');
     return data.data.user;
+  },
+
+  async forgotPassword(email) {
+    const { data } = await api.post('/auth/forgot-password', { email });
+    return data;
+  },
+
+  async resetPassword({ token, password, confirmPassword }) {
+    const { data } = await api.post('/auth/reset-password', {
+      token,
+      password,
+      confirmPassword,
+    });
+    return data;
+  },
+
+  async changePassword({ currentPassword, newPassword, confirmNewPassword }) {
+    const { data } = await api.post('/auth/change-password', {
+      currentPassword,
+      newPassword,
+      confirmNewPassword,
+    });
+    return data;
   },
 
   async updateProfile(payload) {

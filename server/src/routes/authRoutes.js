@@ -3,7 +3,7 @@ const { rateLimit } = require('express-rate-limit');
 const authController = require('../controllers/authController');
 const { authenticate } = require('../middleware/authMiddleware');
 const validate = require('../middleware/validateMiddleware');
-const { registerSchema, loginSchema } = require('../validators/authValidator');
+const { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema, changePasswordSchema, googleAuthSchema } = require('../validators/authValidator');
 
 const router = express.Router();
 
@@ -22,5 +22,9 @@ router.post('/register', authLimiter, validate(registerSchema), authController.r
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.post('/logout', authController.logout);
 router.get('/me', authenticate, authController.getMe);
+router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), authController.forgotPassword);
+router.post('/reset-password', authLimiter, validate(resetPasswordSchema), authController.resetPassword);
+router.post('/change-password', authenticate, authLimiter, validate(changePasswordSchema), authController.changePassword);
+router.post('/google', authLimiter, validate(googleAuthSchema), authController.googleAuth);
 
 module.exports = router;

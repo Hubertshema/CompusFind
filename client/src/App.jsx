@@ -16,6 +16,9 @@ const AuthPage = lazy(() => import('./pages/Authentication/AuthPage'));
 const MessagesPage = lazy(() => import('./pages/Messages/MessagesPage'));
 const NotificationsPage = lazy(() => import('./pages/Notifications/NotificationsPage'));
 const AdminPage = lazy(() => import('./pages/Admin/AdminPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/Authentication/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/Authentication/ResetPasswordPage'));
+const ChangePasswordPage = lazy(() => import('./pages/Profile/ChangePasswordPage'));
 
 export default function App() {
   return (
@@ -28,6 +31,9 @@ export default function App() {
             <Route path="/found" element={<FoundItemsPage />} />
             <Route path="/items/:id" element={<ItemDetailsPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/change-password" element={<ChangePasswordPage />} />
 
             <Route
               path="/create"

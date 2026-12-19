@@ -64,6 +64,27 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const googleLogin = async ({ credential }) => {
+    const { user: loggedInUser, token } = await authService.googleAuth({ credential });
+    localStorage.setItem('cf_token', token);
+    setUser(loggedInUser);
+    connectSocket();
+    return loggedInUser;
+  };
+
+  const forgotPassword = async (email) => {
+    await authService.forgotPassword(email);
+  };
+
+  const resetPassword = async ({ token, password, confirmPassword }) => {
+    await authService.resetPassword({ token, password, confirmPassword });
+  };
+
+  const changePassword = async ({ currentPassword, newPassword, confirmNewPassword }) => {
+    const { data } = await authService.changePassword({ currentPassword, newPassword, confirmNewPassword });
+    return data;
+  };
+
   const refreshUser = async () => {
     const currentUser = await authService.getMe();
     setUser(currentUser);
@@ -79,6 +100,10 @@ export function AuthProvider({ children }) {
         isLoading,
         login,
         register,
+        googleLogin,
+        forgotPassword,
+        resetPassword,
+        changePassword,
         logout,
         refreshUser,
       }}
