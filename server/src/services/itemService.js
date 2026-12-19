@@ -2,6 +2,18 @@ const { Op } = require('sequelize');
 const AppError = require('../utils/AppError');
 const { sequelize, Item, ItemImage, Category, Campus, User } = require('../models');
 const { uploadImageBuffer, deleteMultipleImages } = require('./cloudinaryService');
+const { getIO } = require('../config/socket');
+
+const emitFeedEvent = (eventName, payload, campusId = null) => {
+  const io = getIO();
+  if (!io) return;
+
+  const rooms = ['feed:all'];
+  if (campusId) {
+    rooms.push(`campus:${campusId}`);
+  }
+  io.to(rooms).emit(eventName, payload);
+};
 
 const ITEM_INCLUDES = [
   {
@@ -165,7 +177,9 @@ const createItem = async ({ user, data, files = [] }) => {
       return item.id;
     });
 
-    return getItemById(createdId);
+    const createdItem = await getItemById(createdId);
+    emitFeedEvent('item:created', { item: createdItem }, createdItem.campusId);
+    return createdItem;
   } catch (dbError) {
     await deleteMultipleImages(uploadedImages.map((img) => img.publicId));
     throw dbError;
@@ -254,7 +268,9 @@ const updateItem = async ({ itemId, user, data, files = [] }) => {
     await deleteMultipleImages(imagesToDelete.map((img) => img.publicId));
   }
 
-  return getItemById(item.id);
+  const updatedItem = await getItemById(item.id);
+  emitFeedEvent('item:updated', { item: updatedItem }, updatedItem.campusId);
+  return updatedItem;
 };
 
 const updateItemStatus = async ({ itemId, user, status }) => {
@@ -264,9 +280,21 @@ const updateItemStatus = async ({ itemId, user, status }) => {
   }
 
   ensureItemAuthorized(item, user);
+  const previousStatus = item.status;
   await item.update({ status });
 
-  return getItemById(item.id);
+  const updatedItem = await getItemById(item.id);
+  emitFeedEvent(
+    'item:statusChanged',
+    {
+      itemId: updatedItem.id,
+      status: updatedItem.status,
+      previousStatus,
+      item: updatedItem,
+    },
+    updatedItem.campusId
+  );
+  return updatedItem;
 };
 
 const deleteItem = async ({ itemId, user }) => {
@@ -280,9 +308,16 @@ const deleteItem = async ({ itemId, user }) => {
 
   ensureItemAuthorized(item, user);
 
+  const deletedMeta = {
+    itemId: item.id,
+    campusId: item.campusId,
+    type: item.type,
+  };
   const publicIds = (item.images || []).map((img) => img.publicId);
   await item.destroy();
   await deleteMultipleImages(publicIds);
+
+  emitFeedEvent('item:deleted', deletedMeta, deletedMeta.campusId);
 
   return true;
 };

@@ -77,6 +77,10 @@ const initSocket = (httpServer, registerHandlers) => {
 
   ioInstance.on('connection', (socket) => {
     socket.join(`user:${socket.user.id}`);
+    if (socket.user.campusId) {
+      socket.join(`campus:${socket.user.campusId}`);
+    }
+    socket.join('feed:all');
     if (typeof registerHandlers === 'function') {
       registerHandlers(ioInstance, socket);
     }
