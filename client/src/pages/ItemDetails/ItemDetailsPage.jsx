@@ -16,6 +16,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ItemCardSkeleton } from '../../components/skeletons';
+import SEOHead from '../../components/SEOHead';
 import { ITEM_STATUSES, STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 import { claimService } from '../../services/claimService';
@@ -25,6 +26,7 @@ import {
   formatRelativeTime,
   getApiErrorMessage,
   getInitials,
+  getOptimizedImageUrl,
 } from '../../utils/formatters';
 
 export default function ItemDetailsPage() {
@@ -102,6 +104,7 @@ export default function ItemDetailsPage() {
   if (isError || !item) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-3">
+        <SEOHead title="Item Report Not Found" description="This CampusFind item report could not be found." noindex />
         <p className="font-semibold text-[#1C1E21]">Item report not found</p>
         <Link to="/" className="inline-block text-sm font-semibold text-[#1877F2] hover:underline">
           Back to feed
@@ -111,6 +114,18 @@ export default function ItemDetailsPage() {
   }
 
   const reporterName = item.reporter?.fullName || 'Campus Student';
+  const itemDescription = `${
+    item.type === 'LOST' ? 'Help find' : 'Help return'
+  } ${item.title} at ${item.location}. ${item.description} Contact the reporter on CampusFind to arrange a safe return.`;
+  const itemSchema = {
+    '@type': 'Thing',
+    name: item.title,
+    description: item.description,
+    dateCreated: item.createdAt,
+    image: item.images?.map((image) => image.imageUrl),
+    category: item.category?.name,
+    ...(item.campus?.name ? { locationCreated: item.campus.name } : {}),
+  };
 
   const handleClaimSubmit = (e) => {
     e.preventDefault();
@@ -123,6 +138,15 @@ export default function ItemDetailsPage() {
 
   return (
     <div className="space-y-4">
+      <SEOHead
+        title={`${item.title} | ${item.type === 'LOST' ? 'Lost' : 'Found'} Item`}
+        description={itemDescription}
+        image={getOptimizedImageUrl(item.images?.[0]?.imageUrl)}
+        imageAlt={`${item.type === 'LOST' ? 'Lost' : 'Found'} ${item.title}`}
+        type="article"
+        noindex={item.status !== 'OPEN'}
+        structuredData={[itemSchema]}
+      />
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#65676B] hover:text-[#1C1E21]"
@@ -197,12 +221,16 @@ export default function ItemDetailsPage() {
               item.images.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
             }`}
           >
-            {item.images.map((img) => (
+            {item.images.map((img, index) => (
               <div key={img.id} className="overflow-hidden rounded-xl bg-gray-100 aspect-[16/10] sm:aspect-[4/3]">
                 <img
-                  src={img.imageUrl}
+                  src={getOptimizedImageUrl(img.imageUrl)}
                   alt={item.title}
-                  loading="lazy"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  width="1280"
+                  height="800"
                   className="w-full h-full object-cover"
                 />
               </div>

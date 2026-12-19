@@ -27,6 +27,25 @@ export const getInitials = (name = '') => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
+export const getOptimizedImageUrl = (imageUrl) => {
+  try {
+    const url = new URL(imageUrl);
+    if (url.hostname !== 'res.cloudinary.com') return imageUrl;
+
+    const uploadPath = '/image/upload/';
+    const uploadIndex = url.pathname.indexOf(uploadPath);
+    if (uploadIndex === -1) return imageUrl;
+
+    const afterUpload = url.pathname.slice(uploadIndex + uploadPath.length);
+    if (afterUpload.startsWith('f_auto,q_auto/')) return imageUrl;
+
+    url.pathname = `${url.pathname.slice(0, uploadIndex + uploadPath.length)}f_auto,q_auto/${afterUpload}`;
+    return url.href;
+  } catch {
+    return imageUrl;
+  }
+};
+
 export const getApiErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
   return error?.response?.data?.message || error?.message || fallback;
 };

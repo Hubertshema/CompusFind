@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "CampusFind",
+  "short_name": "CampusFind",
+  "description": "Campus lost and found reports.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F0F2F5",
+  "theme_color": "#1877F2",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

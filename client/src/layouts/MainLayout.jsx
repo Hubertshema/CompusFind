@@ -18,11 +18,19 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/formatters';
 import useHideOnScroll from '../hooks/useHideOnScroll';
+import SEOHead from '../components/SEOHead';
 
 export default function MainLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const isItemDetailsRoute = /^\/items\/[^/]+\/?$/.test(location.pathname);
+  const isKnownRoute =
+    location.pathname === '/' ||
+    /^\/(lost|found|auth|create|my-reports|profile|messages|notifications|admin)\/?$/.test(
+      location.pathname
+    ) ||
+    /^\/items\/[^/]+(?:\/edit)?\/?$/.test(location.pathname);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // Facebook-style: hide header + bottom nav on scroll down, reveal on scroll up.
   // Disabled while the mobile drawer is open so bars stay visible.
@@ -79,24 +87,25 @@ export default function MainLayout() {
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-[#F0F2F5] text-[#1C1E21] flex flex-col">
+      {isKnownRoute && !isItemDetailsRoute && <SEOHead />}
       {/* Top Navigation Bar */}
       <header
         className={`cf-autohide fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe ${navHidden ? '-translate-y-full' : 'translate-y-0'}`}
       >
-        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand + Mobile Menu Button */}
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#1C1E21] hover:bg-[#F0F2F5] transition shrink-0"
+              className="tap-target md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#1C1E21] hover:bg-[#F0F2F5] transition shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-lg shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-base sm:text-lg shrink-0">
                 C
               </div>
               <span className="font-bold text-base sm:text-lg text-[#1877F2] tracking-tight truncate">
@@ -110,14 +119,14 @@ export default function MainLayout() {
             {/* Desktop/Tablet Report buttons */}
             <Link
               to="/create?type=LOST"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4 shrink-0" />
               <span>Report Lost</span>
             </Link>
             <Link
               to="/create?type=FOUND"
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap min-h-[36px]"
+              className="tap-target inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Report Found</span>
@@ -129,7 +138,7 @@ export default function MainLayout() {
               <Link
                 to="/notifications"
                 aria-label="Notifications"
-                className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] transition shrink-0"
+                className="tap-target md:hidden inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] transition shrink-0"
               >
                 <Bell className="w-4 h-4" />
               </Link>
@@ -139,7 +148,7 @@ export default function MainLayout() {
               <div className="flex items-center gap-1.5 sm:gap-2 pl-0.5">
                 <Link
                   to="/profile"
-                  className="w-9 h-9 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] font-bold text-xs flex items-center justify-center shrink-0"
+                  className="tap-target w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] font-bold text-xs flex items-center justify-center shrink-0"
                   title={user?.fullName}
                   aria-label="Profile"
                 >
@@ -148,7 +157,7 @@ export default function MainLayout() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-[#65676B] hover:bg-[#F0F2F5] transition"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 h-9 rounded-lg text-xs font-medium text-[#65676B] hover:bg-[#F0F2F5] transition"
                   title="Logout"
                   aria-label="Logout"
                 >
@@ -158,7 +167,7 @@ export default function MainLayout() {
             ) : (
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap min-h-[36px]"
+                className="tap-target inline-flex items-center justify-center gap-1.5 min-w-8 px-2 sm:px-3 h-8 sm:h-9 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
               >
                 <LogIn className="w-4 h-4 shrink-0" />
                 <span className="hidden xs:inline sm:inline">Sign In</span>
@@ -271,7 +280,7 @@ export default function MainLayout() {
       <div className="flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-header pb-bottom-nav grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
         {/* Left Sidebar (Tablet & Desktop) */}
         <aside className="hidden md:block md:col-span-3 xl:col-span-3">
-          <nav className="sticky top-20 space-y-1">
+          <nav className="sticky top-[4.5rem] space-y-1">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -299,7 +308,7 @@ export default function MainLayout() {
 
         {/* Right Sidebar (Laptop / Desktop / Large Desktop) */}
         <aside className="hidden lg:block lg:col-span-3">
-          <div className="sticky top-20 space-y-4">
+          <div className="sticky top-[4.5rem] space-y-4">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
               <h2 className="font-bold text-sm text-[#1C1E21]">CampusFind Tips</h2>
               <p className="text-xs text-[#65676B] leading-relaxed">
@@ -324,7 +333,7 @@ export default function MainLayout() {
       {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-1 pt-1.5 pb-safe flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)] cf-autohide ${navHidden ? 'translate-y-full' : 'translate-y-0'}`}
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-1 pt-0.5 pb-safe-tight flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)] cf-autohide ${navHidden ? 'translate-y-full' : 'translate-y-0'}`}
       >
         {bottomNavItems.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -332,7 +341,7 @@ export default function MainLayout() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold min-w-[52px] flex-1 max-w-[80px] transition ${
+              `flex flex-col items-center justify-center gap-1 px-2 min-h-[48px] rounded-lg text-[10px] sm:text-[11px] leading-none font-semibold min-w-[52px] flex-1 max-w-[80px] transition active:scale-95 ${
                 isActive ? 'text-[#1877F2]' : 'text-[#65676B]'
               }`
             }

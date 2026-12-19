@@ -1,12 +1,6 @@
-<<<<<<< HEAD
-import { useState, useRef, useEffect } from 'react';
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
-import { PackageOpen } from 'lucide-react';
-=======
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUp, Loader2, PackageOpen } from 'lucide-react';
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
 import { itemService } from '../../services/itemService';
 import { categoryService } from '../../services/categoryService';
 import { connectSocket } from '../../services/socketService';
@@ -23,10 +17,7 @@ const INITIAL_FILTERS = {
   location: '',
   dateFrom: '',
   dateTo: '',
-<<<<<<< HEAD
-=======
   limit: 10,
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
 };
 
 const TOP_SCROLL_THRESHOLD = 120;
@@ -107,16 +98,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
   const debouncedSearch = useDebounce(filters.search, 350);
   const debouncedLocation = useDebounce(filters.location, 350);
 
-<<<<<<< HEAD
-  const queryParams = {
-    type: fixedType || filters.type,
-    categoryId: filters.categoryId,
-    location: filters.location,
-    search: debouncedSearch,
-    dateFrom: filters.dateFrom,
-    dateTo: filters.dateTo,
-  };
-=======
   const queryParams = useMemo(
     () => ({
       ...filters,
@@ -135,7 +116,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
 
   const feedQueryKeyRef = useRef(feedQueryKey);
   feedQueryKeyRef.current = feedQueryKey;
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -145,23 +125,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
 
   const {
     data,
-<<<<<<< HEAD
-    fetchNextPage,
-    hasNextPage,
-    isFetching,
-    isFetchingNextPage,
-    isError,
-    refetch,
-  } = useInfiniteQuery({
-    queryKey: ['items', queryParams],
-    queryFn: ({ pageParam = 1 }) =>
-      itemService.list({ ...queryParams, page: pageParam }),
-    getNextPageParam: (lastPage) => {
-      const { page, totalPages } = lastPage?.pagination || {};
-      return page < totalPages ? page + 1 : undefined;
-    },
-    initialPageParam: 1,
-=======
     isLoading,
     isError,
     refetch,
@@ -177,7 +140,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
       if (!pagination) return undefined;
       return pagination.page < pagination.totalPages ? pagination.page + 1 : undefined;
     },
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
   });
 
   const items = useMemo(
@@ -387,46 +349,17 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
     setPendingNewItems([]);
   };
 
-<<<<<<< HEAD
-  const pages = data?.pages || [];
-  const items = pages.flatMap((page) => page?.items || []);
-  const total = pages[0]?.pagination?.total || 0;
-  const isInitialLoading = !data && isFetching;
-  const sentinelRef = useRef(null);
-
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
-        }
-      },
-      { rootMargin: '200px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-=======
   const newCount = pendingNewItems.length;
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">{title}</h1>
-<<<<<<< HEAD
-        <span className="text-xs font-medium text-[#65676B] shrink-0">
-          {total} {total === 1 ? 'report' : 'reports'}
-        </span>
-=======
         {!isLoading && (
           <span className="text-xs font-medium text-[#65676B] shrink-0">
             {totalReports} {totalReports === 1 ? 'report' : 'reports'}
           </span>
         )}
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
       </div>
 
       <ItemFilters
@@ -437,12 +370,9 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
         hideTypeFilter={Boolean(fixedType)}
       />
 
-<<<<<<< HEAD
-      {isInitialLoading ? (
-=======
       {/* Floating New Posts Notification */}
       {newCount > 0 && (
-        <div className="sticky top-[4.25rem] sm:top-[4.75rem] z-30 flex justify-center pointer-events-none">
+        <div className="sticky top-[3.75rem] sm:top-[4.25rem] z-30 flex justify-center pointer-events-none">
           <button
             type="button"
             onClick={handleLoadNewPosts}
@@ -457,7 +387,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
       )}
 
       {isLoading ? (
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
         <FeedSkeleton count={3} />
       ) : isError ? (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-3">
@@ -488,22 +417,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
             ))}
           </div>
 
-<<<<<<< HEAD
-          <div
-            ref={sentinelRef}
-            className="pb-24"
-            aria-label="Load more sentinel"
-          >
-            {isFetchingNextPage && (
-              <div className="flex justify-center py-4">
-                <FeedSkeleton count={1} />
-              </div>
-            )}
-            {!hasNextPage && (
-              <p className="text-center text-xs text-[#65676B] py-3">
-                No more items
-              </p>
-=======
           {/* Infinite Scroll Sentinel */}
           <div ref={sentinelRef} className="pt-1">
             {isFetchingNextPage ? (
@@ -530,7 +443,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
                   You&apos;ve reached the end of the feed.
                 </p>
               )
->>>>>>> eb9f324cf29d8637233b48ac0898dd670d355871
             )}
           </div>
         </>

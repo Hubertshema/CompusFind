@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Calendar, Eye, MapPin, MessageCircle, Tag } from 'lucide-react';
 import { STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../constants';
-import { formatDate, formatRelativeTime, getInitials } from '../../utils/formatters';
+import {
+  formatDate,
+  formatRelativeTime,
+  getInitials,
+  getOptimizedImageUrl,
+} from '../../utils/formatters';
 
 export default function ItemCard({ item }) {
   const primaryImage = item.images?.find((img) => img.isPrimary) || item.images?.[0];
@@ -78,9 +83,12 @@ export default function ItemCard({ item }) {
         <Link to={`/items/${item.id}`} className="block bg-gray-100 overflow-hidden">
           <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
             <img
-              src={primaryImage.imageUrl}
+              src={getOptimizedImageUrl(primaryImage.imageUrl)}
               alt={item.title}
               loading="lazy"
+              decoding="async"
+              width="1280"
+              height="800"
               className="w-full h-full object-cover"
             />
           </div>

@@ -55,24 +55,44 @@
 /* Offsets so content isn't hidden under the fixed header / bottom nav.
    Header: h-14 (3.5rem) on mobile, sm:h-16 (4rem) + safe-area + 1rem spacing. */
 .pt-header {
-  padding-top: calc(3.5rem + env(safe-area-inset-top) + 1rem);
+  padding-top: calc(3rem + env(safe-area-inset-top) + 0.75rem);
 }
 
 @media (min-width: 640px) {
   .pt-header {
-    padding-top: calc(4rem + env(safe-area-inset-top) + 1rem);
+    padding-top: calc(3.5rem + env(safe-area-inset-top) + 1rem);
   }
 }
 
 /* Bottom nav (~4rem tall + safe-area) is only shown below md (768px). */
 .pb-bottom-nav {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
   .pb-bottom-nav {
     padding-bottom: 1.5rem;
   }
+}
+
+/* Tighter safe-area padding for the compact bottom nav */
+.pb-safe-tight {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+/* Keeps a >=44px touch area around visually compact (32px) controls */
+.tap-target {
+  position: relative;
+}
+
+.tap-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 .no-scrollbar::-webkit-scrollbar {

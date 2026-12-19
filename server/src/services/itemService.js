@@ -3,6 +3,7 @@ const AppError = require('../utils/AppError');
 const { sequelize, Item, ItemImage, Category, Campus, User } = require('../models');
 const { uploadImageBuffer, deleteMultipleImages } = require('./cloudinaryService');
 const { getIO } = require('../config/socket');
+const { notifyIndexNow } = require('./indexNowService');
 
 const emitFeedEvent = (eventName, payload, campusId = null) => {
   const io = getIO();
@@ -179,6 +180,7 @@ const createItem = async ({ user, data, files = [] }) => {
 
     const createdItem = await getItemById(createdId);
     emitFeedEvent('item:created', { item: createdItem }, createdItem.campusId);
+    void notifyIndexNow(createdItem.id);
     return createdItem;
   } catch (dbError) {
     await deleteMultipleImages(uploadedImages.map((img) => img.publicId));
@@ -270,6 +272,7 @@ const updateItem = async ({ itemId, user, data, files = [] }) => {
 
   const updatedItem = await getItemById(item.id);
   emitFeedEvent('item:updated', { item: updatedItem }, updatedItem.campusId);
+  void notifyIndexNow(updatedItem.id);
   return updatedItem;
 };
 
@@ -294,6 +297,7 @@ const updateItemStatus = async ({ itemId, user, status }) => {
     },
     updatedItem.campusId
   );
+  void notifyIndexNow(updatedItem.id);
   return updatedItem;
 };
 
@@ -318,6 +322,7 @@ const deleteItem = async ({ itemId, user }) => {
   await deleteMultipleImages(publicIds);
 
   emitFeedEvent('item:deleted', deletedMeta, deletedMeta.campusId);
+  void notifyIndexNow(deletedMeta.itemId);
 
   return true;
 };

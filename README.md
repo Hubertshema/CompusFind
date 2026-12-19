@@ -37,4 +37,23 @@ npm run dev
 
 1. **Neon PostgreSQL:** Provision a Neon database and copy the pooled connection string (`?sslmode=require`) into `DATABASE_URL`.
 2. **Render (Backend):** Deploy using `render.yaml` (root directory `server`, build `npm install && npm run db:migrate`, start `npm start`, health check `/api/health`) and set `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, and Cloudinary environment variables.
-3. **Vercel (Frontend):** Deploy `client/` (SPA routing handled by `client/vercel.json`) and set `VITE_API_BASE_URL` and `VITE_SOCKET_URL` to your Render backend URL.
+3. **Vercel (Frontend):** Deploy `client/` and set `VITE_API_BASE_URL`, `VITE_SOCKET_URL`, and `VITE_SITE_URL`.
+
+### SEO and Search Indexing
+
+- Set `SITE_URL` to the canonical HTTPS frontend origin on Render and Vercel. Set `API_BASE_URL` on Vercel to the Render API origin ending in `/api`. Set `VITE_SITE_URL` on Vercel so client-side canonical and social metadata use the same origin.
+- Vercel serves `/robots.txt` and `/sitemap.xml`; sitemap item URLs are read from `/api/seo/items` and include only open reports. Sitemap output switches to an index with 1,000-item child files as the report count grows.
+- To enable IndexNow, configure the same `INDEXNOW_KEY` on Render and Vercel. Vercel serves the verification file at `/<INDEXNOW_KEY>.txt`, and item create/update/status/delete events notify IndexNow. Omitting the key disables notifications.
+- Run `npm run seo:audit -- --origin https://your-domain.example` from `client/` after deployment. It checks raw HTTP route status, initial HTML metadata and headings, robots rules, and sitemap availability.
+
+#### Post-deploy checklist
+
+1. Verify the canonical HTTPS domain and sitemap in Google Search Console; inspect representative public URLs and request indexing where appropriate.
+2. Add the site and submit `/sitemap.xml` in Bing Webmaster Tools; confirm IndexNow key verification and URL submission status.
+3. Validate representative structured data with Google's Rich Results Test and Schema Markup Validator. Only supported, truthful page types should be eligible for rich results.
+4. Run mobile and desktop PageSpeed Insights for the homepage, listing pages, and item details; review Core Web Vitals and fix field-data issues.
+5. Confirm private pages/API endpoints return `X-Robots-Tag: noindex, nofollow`; check `robots.txt`, canonical URLs, redirect chains, and genuine 404 responses.
+
+#### Rendering limitation
+
+The current frontend is a Vite client-rendered SPA deployed as static assets. This implementation adds route-aware metadata after hydration, but Vercel's SPA rewrite still returns the same shell for every route. It does not prerender complete public page content, cannot return a route-specific 404, and cannot guarantee that all crawlers see item content in the initial response. A production SSR/SSG migration (or deploy-time prerendering with a reliable content refresh strategy) is still required to meet those requirements.

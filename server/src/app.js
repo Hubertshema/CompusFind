@@ -70,6 +70,10 @@ const apiLimiter = rateLimit({
   },
 });
 
+app.use('/api', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
 app.use('/api', apiLimiter);
 
 // Request logging & body/cookie parsing
