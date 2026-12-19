@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Compass,
@@ -6,11 +7,13 @@ import {
   Home,
   LogIn,
   LogOut,
+  Menu,
   MessageCircle,
   PlusCircle,
   Search,
   ShieldCheck,
   User,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/formatters';
@@ -18,8 +21,28 @@ import { getInitials } from '../utils/formatters';
 export default function MainLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Close mobile drawer whenever route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Prevent background scrolling when mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
+    setMobileMenuOpen(false);
     await logout();
     navigate('/auth');
   };
@@ -38,50 +61,90 @@ export default function MainLayout() {
     navItems.push({ to: '/admin', label: 'Admin', icon: ShieldCheck });
   }
 
-  return (
-    <div className="min-h-screen bg-[#F0F2F5] text-[#1C1E21] pb-20 md:pb-6">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-9 h-9 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-lg">
-              C
-            </div>
-            <span className="font-bold text-lg text-[#1877F2] tracking-tight hidden sm:inline">
-              CampusFind
-            </span>
-          </Link>
+  const bottomNavItems = [
+    { to: '/', label: 'Home', icon: Home },
+    { to: '/lost', label: 'Search', icon: Search },
+    { to: '/messages', label: 'Messages', icon: MessageCircle },
+    { to: '/my-reports', label: 'Reports', icon: FileText },
+    {
+      to: isAuthenticated ? '/profile' : '/auth',
+      label: isAuthenticated ? 'Profile' : 'Sign In',
+      icon: User,
+    },
+  ];
 
-          <div className="flex items-center gap-2">
+  return (
+    <div className="min-h-screen min-h-[100dvh] bg-[#F0F2F5] text-[#1C1E21] flex flex-col overflow-hidden">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Left: Brand + Mobile Menu Button */}
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#1C1E21] hover:bg-[#F0F2F5] transition shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-lg shrink-0">
+                C
+              </div>
+              <span className="font-bold text-base sm:text-lg text-[#1877F2] tracking-tight truncate">
+                CampusFind
+              </span>
+            </Link>
+          </div>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Desktop/Tablet Report buttons */}
             <Link
               to="/create?type=LOST"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
             >
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle className="w-4 h-4 shrink-0" />
               <span>Report Lost</span>
             </Link>
             <Link
               to="/create?type=FOUND"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold transition"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap min-h-[36px]"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>Report Found</span>
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Report Found</span>
+              <span className="sm:hidden">Post</span>
             </Link>
 
+            {/* Notifications quick icon on mobile */}
+            {isAuthenticated && (
+              <Link
+                to="/notifications"
+                aria-label="Notifications"
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] transition shrink-0"
+              >
+                <Bell className="w-4 h-4" />
+              </Link>
+            )}
+
             {isAuthenticated ? (
-              <div className="flex items-center gap-2 pl-1">
+              <div className="flex items-center gap-1.5 sm:gap-2 pl-0.5">
                 <Link
                   to="/profile"
-                  className="w-9 h-9 rounded-full bg-[#F0F2F5] hover:bg-gray-200 text-[#1877F2] font-bold text-xs flex items-center justify-center"
+                  className="w-9 h-9 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] font-bold text-xs flex items-center justify-center shrink-0"
                   title={user?.fullName}
+                  aria-label="Profile"
                 >
                   {getInitials(user?.fullName)}
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-[#65676B] hover:bg-[#F0F2F5]"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-[#65676B] hover:bg-[#F0F2F5] transition"
                   title="Logout"
+                  aria-label="Logout"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -89,20 +152,119 @@ export default function MainLayout() {
             ) : (
               <Link
                 to="/auth"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap min-h-[36px]"
               >
-                <LogIn className="w-4 h-4" />
-                <span>Sign In</span>
+                <LogIn className="w-4 h-4 shrink-0" />
+                <span className="hidden xs:inline sm:inline">Sign In</span>
               </Link>
             )}
           </div>
         </div>
       </header>
 
-      {/* Main 3-column desktop / 1-column mobile shell */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 pt-4 grid grid-cols-1 md:grid-cols-12 gap-5">
-        {/* Left Sidebar (Desktop/Tablet) */}
-        <aside className="hidden md:block md:col-span-3 lg:col-span-3">
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-white h-full shadow-xl flex flex-col pt-safe pb-safe">
+            <div className="px-4 h-14 border-b border-gray-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-sm">
+                  C
+                </div>
+                <span className="font-bold text-base text-[#1877F2]">CampusFind</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#65676B] hover:bg-[#F0F2F5]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {isAuthenticated && user && (
+              <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-bold text-sm flex items-center justify-center shrink-0">
+                  {getInitials(user.fullName)}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-[#1C1E21] truncate">{user.fullName}</p>
+                  <p className="text-xs text-[#65676B] truncate">{user.email}</p>
+                </div>
+              </div>
+            )}
+
+            <div className="p-3 grid grid-cols-2 gap-2 border-b border-gray-100">
+              <Link
+                to="/create?type=LOST"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold"
+              >
+                <PlusCircle className="w-4 h-4 shrink-0" />
+                Report Lost
+              </Link>
+              <Link
+                to="/create?type=FOUND"
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg bg-[#1877F2] text-white text-xs font-semibold"
+              >
+                <PlusCircle className="w-4 h-4 shrink-0" />
+                Report Found
+              </Link>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+              {navItems.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition ${
+                      isActive
+                        ? 'bg-[#1877F2]/10 text-[#1877F2]'
+                        : 'text-[#1C1E21] hover:bg-[#F0F2F5]'
+                    }`
+                  }
+                >
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="p-3 border-t border-gray-100">
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F0F2F5] hover:bg-gray-200 text-sm font-semibold text-[#1C1E21]"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sign Out
+                </button>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1877F2] text-white text-sm font-semibold"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In / Register
+                </Link>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Responsive Shell */}
+      <div className="flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-4 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
+        {/* Left Sidebar (Tablet & Desktop) */}
+        <aside className="hidden md:block md:col-span-3 xl:col-span-3">
           <nav className="sticky top-20 space-y-1">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -118,18 +280,18 @@ export default function MainLayout() {
                 }
               >
                 <Icon className="w-5 h-5 shrink-0" />
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </NavLink>
             ))}
           </nav>
         </aside>
 
-        {/* Central Feed */}
-        <main className="md:col-span-9 lg:col-span-6 min-w-0">
+        {/* Central Content Area */}
+        <main className="md:col-span-9 lg:col-span-6 min-w-0 w-full flex-1 min-h-0 overflow-y-auto pb-24 md:pb-0 lg:pb-0 pr-2">
           <Outlet />
         </main>
 
-        {/* Optional Right Sidebar (Large Desktop) */}
+        {/* Right Sidebar (Laptop / Desktop / Large Desktop) */}
         <aside className="hidden lg:block lg:col-span-3">
           <div className="sticky top-20 space-y-4">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
@@ -146,31 +308,31 @@ export default function MainLayout() {
                 such as the library desk or student center.
               </p>
             </div>
+            <footer className="px-2 text-[11px] text-[#65676B]">
+              © {new Date().getFullYear()} CampusFind · Campus Lost &amp; Found
+            </footer>
           </div>
         </aside>
       </div>
 
       {/* Mobile Fixed Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-2 py-1.5 flex items-center justify-around">
-        {[
-          { to: '/', label: 'Home', icon: Home },
-          { to: '/lost', label: 'Lost', icon: Search },
-          { to: '/create', label: 'Post', icon: PlusCircle },
-          { to: '/my-reports', label: 'Reports', icon: FileText },
-          { to: isAuthenticated ? '/profile' : '/auth', label: isAuthenticated ? 'Profile' : 'Sign In', icon: User },
-        ].map(({ to, label, icon: Icon }) => (
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-1 pt-1.5 pb-safe flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"
+      >
+        {bottomNavItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold min-w-[56px] ${
+              `flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-semibold min-w-[52px] flex-1 max-w-[80px] transition ${
                 isActive ? 'text-[#1877F2]' : 'text-[#65676B]'
               }`
             }
           >
-            <Icon className="w-5 h-5" />
-            <span>{label}</span>
+            <Icon className="w-5 h-5 shrink-0" />
+            <span className="truncate">{label}</span>
           </NavLink>
         ))}
       </nav>

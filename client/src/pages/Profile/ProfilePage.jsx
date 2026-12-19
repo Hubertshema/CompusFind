@@ -43,15 +43,17 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-6">
-      <div className="flex items-center gap-4">
-        <div className="w-16 h-16 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-bold text-xl flex items-center justify-center">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 space-y-6">
+      <div className="flex flex-col sm:flex-row items-center sm:items-center gap-3 sm:gap-4 text-center sm:text-left">
+        <div className="w-16 h-16 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-bold text-xl flex items-center justify-center shrink-0">
           {getInitials(user.fullName)}
         </div>
-        <div>
-          <h1 className="text-xl font-bold text-[#1C1E21]">{user.fullName}</h1>
-          <p className="text-sm text-[#65676B]">{user.email}</p>
-          <span className="inline-block mt-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#F0F2F5] text-[#1877F2]">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21] break-words">
+            {user.fullName}
+          </h1>
+          <p className="text-sm text-[#65676B] break-all">{user.email}</p>
+          <span className="inline-block mt-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#F0F2F5] text-[#1877F2]">
             {user.role} · {user.campus?.name || 'Campus'}
           </span>
         </div>
@@ -93,7 +95,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="px-5 py-2.5 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold disabled:opacity-60"
+          className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold disabled:opacity-60 transition"
         >
           {mutation.isPending ? 'Saving...' : 'Save Changes'}
         </button>

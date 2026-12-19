@@ -1,4 +1,5 @@
 const http = require('http');
+const os = require('os');
 const path = require('path');
 
 require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
@@ -22,8 +23,16 @@ const startServer = async () => {
   const server = http.createServer(app);
   initSocket(server, registerChatHandlers);
 
-  server.listen(PORT, () => {
-    console.log(`CampusFind server running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`CampusFind server running on http://localhost:${PORT} (${process.env.NODE_ENV || 'development'})`);
+    const nets = os.networkInterfaces();
+    for (const iface of Object.values(nets)) {
+      for (const net of iface || []) {
+        if (net.family === 'IPv4' && !net.internal) {
+          console.log(`  Network: http://${net.address}:${PORT}`);
+        }
+      }
+    }
   });
 
   const shutdown = (signal) => {

@@ -156,9 +156,9 @@ export default function CreateItemPage() {
   const activeType = watch('type');
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 sm:p-6 space-y-5">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 space-y-5 w-full min-w-0">
       <div>
-        <h1 className="text-xl font-bold text-[#1C1E21]">
+        <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">
           {isEditMode ? 'Edit Item Report' : 'Create Lost or Found Report'}
         </h1>
         <p className="text-sm text-[#65676B]">
@@ -174,7 +174,7 @@ export default function CreateItemPage() {
               key={typeOption}
               type="button"
               onClick={() => setValue('type', typeOption)}
-              className={`py-2.5 rounded-xl font-bold text-sm border transition ${
+              className={`py-2.5 px-2 min-h-[44px] rounded-xl font-bold text-xs sm:text-sm border transition ${
                 activeType === typeOption
                   ? typeOption === 'LOST'
                     ? 'bg-rose-600 text-white border-rose-600'
@@ -279,17 +279,18 @@ export default function CreateItemPage() {
         {isEditMode && existingItem?.images?.length > 0 && (
           <div className="space-y-2">
             <label className="block text-sm font-semibold">Current Images</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {existingItem.images
                 .filter((img) => !removeImageIds.includes(img.id))
                 .map((img) => (
-                  <div key={img.id} className="relative rounded-lg overflow-hidden border">
-                    <img src={img.imageUrl} alt="" className="w-full h-24 object-cover" />
+                  <div key={img.id} className="relative aspect-square rounded-lg overflow-hidden border bg-gray-100">
+                    <img src={img.imageUrl} alt="" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setRemoveImageIds((prev) => [...prev, img.id])}
-                      className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white"
+                      className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-black/65 text-white hover:bg-black/80"
                       title="Remove image"
+                      aria-label="Remove image"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -304,9 +305,9 @@ export default function CreateItemPage() {
           <label className="block text-sm font-semibold">
             Item Images (JPG, PNG, WebP · max 5 MB each, up to {MAX_IMAGES_PER_ITEM})
           </label>
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-5 cursor-pointer hover:border-[#1877F2] transition bg-[#F0F2F5]/50">
+          <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-5 min-h-[112px] cursor-pointer hover:border-[#1877F2] transition bg-[#F0F2F5]/50 text-center">
             <ImagePlus className="w-7 h-7 text-[#1877F2] mb-1.5" />
-            <span className="text-sm font-medium text-[#1C1E21]">Click to select images</span>
+            <span className="text-sm font-medium text-[#1C1E21]">Tap or click to select images</span>
             <input
               type="file"
               accept=".jpg,.jpeg,.png,.webp"
@@ -317,14 +318,15 @@ export default function CreateItemPage() {
           </label>
 
           {previews.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {previews.map((src, idx) => (
-                <div key={src} className="relative rounded-lg overflow-hidden border">
-                  <img src={src} alt="" className="w-full h-24 object-cover" />
+                <div key={src} className="relative aspect-square rounded-lg overflow-hidden border bg-gray-100">
+                  <img src={src} alt="" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeNewFile(idx)}
-                    className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white"
+                    aria-label="Remove selected image"
+                    className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-black/65 text-white hover:bg-black/80"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -334,17 +336,26 @@ export default function CreateItemPage() {
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] disabled:opacity-60 text-white font-bold text-sm transition"
-        >
-          {mutation.isPending
-            ? 'Saving...'
-            : isEditMode
-            ? 'Update Item Report'
-            : 'Publish Item Report'}
-        </button>
+        <div className="flex flex-col-reverse sm:flex-row gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="w-full sm:w-auto sm:min-w-[120px] py-3 px-4 min-h-[44px] rounded-xl bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] font-semibold text-sm transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="flex-1 py-3 px-4 min-h-[44px] rounded-xl bg-[#1877F2] hover:bg-[#166FE5] disabled:opacity-60 text-white font-bold text-sm transition"
+          >
+            {mutation.isPending
+              ? 'Saving...'
+              : isEditMode
+              ? 'Update Item Report'
+              : 'Publish Item Report'}
+          </button>
+        </div>
       </form>
     </div>
   );

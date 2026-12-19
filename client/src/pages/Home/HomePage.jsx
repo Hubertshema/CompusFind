@@ -60,10 +60,10 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">{title}</h1>
         {!isLoading && (
-          <span className="text-xs text-[#65676B]">
+          <span className="text-xs font-medium text-[#65676B] shrink-0">
             {pagination.total} {pagination.total === 1 ? 'report' : 'reports'}
           </span>
         )}
@@ -109,27 +109,28 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
           </div>
 
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-gray-200 px-3 sm:px-4 py-3">
               <button
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => handleFilterChange({ page: pagination.page - 1 })}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F0F2F5] disabled:opacity-40 text-sm font-semibold"
+                className="inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 disabled:opacity-40 text-xs sm:text-sm font-semibold transition shrink-0"
               >
-                <ChevronLeft className="w-4 h-4" />
-                Previous
+                <ChevronLeft className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Previous</span>
+                <span className="sm:hidden">Prev</span>
               </button>
-              <span className="text-xs sm:text-sm text-[#65676B] font-medium">
+              <span className="text-xs sm:text-sm text-[#65676B] font-medium text-center">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <button
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => handleFilterChange({ page: pagination.page + 1 })}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F0F2F5] disabled:opacity-40 text-sm font-semibold"
+                className="inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 disabled:opacity-40 text-xs sm:text-sm font-semibold transition shrink-0"
               >
-                Next
-                <ChevronRight className="w-4 h-4" />
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
           )}

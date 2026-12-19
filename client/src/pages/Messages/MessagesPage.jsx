@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageCircle, Send } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'react-router-dom';
@@ -14,6 +14,8 @@ export default function MessagesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [activeConvId, setActiveConvId] = useState(null);
+  // On mobile (< sm), toggle cleanly between list view and chat view
+  const [mobileShowChat, setMobileShowChat] = useState(false);
   const [draft, setDraft] = useState('');
   const messagesEndRef = useRef(null);
 
@@ -35,6 +37,7 @@ export default function MessagesPage() {
       .then((conv) => {
         if (cancelled) return;
         setActiveConvId(conv.id);
+        setMobileShowChat(true);
         queryClient.invalidateQueries({ queryKey: ['conversations'] });
         setSearchParams({}, { replace: true });
       })
@@ -47,6 +50,7 @@ export default function MessagesPage() {
     };
   }, [targetUserId, targetItemId, user, queryClient, setSearchParams]);
 
+  // Select first conversation on larger screens automatically
   useEffect(() => {
     if (!activeConvId && conversations.length > 0 && !targetUserId) {
       setActiveConvId(conversations[0].id);
@@ -89,7 +93,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [messages.length, mobileShowChat]);
 
   const sendMutation = useMutation({
     mutationFn: (content) => messageService.sendMessage(activeConvId, content),
@@ -110,10 +114,14 @@ export default function MessagesPage() {
   const activeConversation = conversations.find((c) => c.id === activeConvId);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden grid grid-cols-1 sm:grid-cols-12 min-h-[540px]">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 w-full min-w-0 max-h-[calc(100dvh-14rem)] flex flex-col">
       {/* Conversation List */}
-      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-gray-200 flex flex-col">
-        <div className="p-4 border-b border-gray-200">
+      <div
+        className={`${
+          mobileShowChat ? 'hidden md:flex' : 'flex'
+        } md:col-span-5 lg:col-span-4 border-b md:border-b-0 md:border-r border-gray-200 flex-col min-h-0`}
+      >
+        <div className="p-3 sm:p-4 border-b border-gray-200 shrink-0 flex items-center justify-between">
           <h1 className="font-bold text-base text-[#1C1E21]">Messages</h1>
         </div>
 
@@ -133,8 +141,11 @@ export default function MessagesPage() {
                 <button
                   key={conv.id}
                   type="button"
-                  onClick={() => setActiveConvId(conv.id)}
-                  className={`w-full text-left p-3.5 flex items-center gap-3 transition ${
+                  onClick={() => {
+                    setActiveConvId(conv.id);
+                    setMobileShowChat(true);
+                  }}
+                  className={`w-full text-left p-3.5 flex items-center gap-3 transition min-h-[64px] ${
                     isSelected ? 'bg-[#1877F2]/10' : 'hover:bg-[#F0F2F5]'
                   }`}
                 >
@@ -145,7 +156,7 @@ export default function MessagesPage() {
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-semibold text-sm text-[#1C1E21] truncate">{name}</p>
                       {conv.unreadCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#1877F2] text-white text-[11px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#1877F2] text-white text-[11px] font-bold shrink-0">
                           {conv.unreadCount}
                         </span>
                       )}
@@ -167,7 +178,11 @@ export default function MessagesPage() {
       </div>
 
       {/* Chat Thread */}
-      <div className="sm:col-span-7 flex flex-col">
+      <div
+        className={`${
+          mobileShowChat ? 'flex' : 'hidden md:flex'
+        } md:col-span-7 lg:col-span-8 flex-col min-h-0 min-w-0`}
+      >
         {!activeConvId ? (
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-[#65676B] space-y-2">
             <MessageCircle className="w-10 h-10 text-[#1877F2]" />
@@ -175,20 +190,28 @@ export default function MessagesPage() {
           </div>
         ) : (
           <>
-            <div className="p-3.5 border-b border-gray-200 flex items-center justify-between">
-              <div>
-                <p className="font-bold text-sm text-[#1C1E21]">
+            <div className="p-3 sm:p-3.5 border-b border-gray-200 flex items-center gap-2.5 shrink-0 bg-white">
+              <button
+                type="button"
+                onClick={() => setMobileShowChat(false)}
+                aria-label="Back to conversations"
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-[#F0F2F5] text-[#1C1E21] shrink-0"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#1C1E21] truncate">
                   {activeConversation?.otherParticipant?.fullName || 'Conversation'}
                 </p>
                 {activeConversation?.item?.title && (
-                  <p className="text-xs text-[#65676B]">
+                  <p className="text-xs text-[#65676B] truncate">
                     Item: {activeConversation.item.title}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F0F2F5]/40 max-h-[380px]">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-[#F0F2F5]/40 min-h-0">
               {loadingMessages ? (
                 <MessageSkeleton count={4} />
               ) : messages.length === 0 ? (
@@ -204,7 +227,7 @@ export default function MessagesPage() {
                       className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-sm ${
+                        className={`max-w-[85%] sm:max-w-[75%] px-3.5 py-2 rounded-2xl text-sm break-words whitespace-pre-wrap ${
                           isMine
                             ? 'bg-[#1877F2] text-white rounded-br-xs'
                             : 'bg-white border border-gray-200 text-[#1C1E21] rounded-bl-xs'
@@ -222,18 +245,22 @@ export default function MessagesPage() {
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-3 border-t border-gray-200 flex gap-2 bg-white">
+            <form
+              onSubmit={handleSend}
+              className="p-2.5 sm:p-3 border-t border-gray-200 flex items-center gap-2 bg-white shrink-0"
+            >
               <input
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Type a message..."
-                className="flex-1 px-4 py-2.5 rounded-full bg-[#F0F2F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+                className="flex-1 min-w-0 min-h-[42px] px-4 py-2 rounded-full bg-[#F0F2F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
               />
               <button
                 type="submit"
                 disabled={sendMutation.isPending || !draft.trim()}
-                className="px-4 py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166FE5] disabled:opacity-50 text-white inline-flex items-center justify-center"
+                aria-label="Send message"
+                className="w-11 h-11 rounded-full bg-[#1877F2] hover:bg-[#166FE5] disabled:opacity-50 text-white inline-flex items-center justify-center shrink-0 transition"
               >
                 <Send className="w-4 h-4" />
               </button>

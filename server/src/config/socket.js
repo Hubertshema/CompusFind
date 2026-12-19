@@ -2,6 +2,23 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 
+const parseOrigins = (envValue, fallback) => {
+  if (envValue) {
+    return envValue
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean);
+  }
+  return [fallback].filter(Boolean);
+};
+
+const allowedOrigins = parseOrigins(
+  process.env.ALLOWED_ORIGINS,
+  process.env.CLIENT_URL || 'http://localhost:5173'
+);
+
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 let ioInstance = null;
 
 const parseCookieToken = (cookieHeader = '') => {
@@ -11,14 +28,24 @@ const parseCookieToken = (cookieHeader = '') => {
 };
 
 const initSocket = (httpServer, registerHandlers) => {
-  const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim());
 
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins,
+      origin: (origin, callback) => {
+        if (!origin) {
+          return callback(null, true);
+        }
+        if (allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        if (isDevelopment) {
+          console.warn(`[Socket.IO CORS] Blocked origin: ${origin}`);
+        }
+        return callback(new Error('Not allowed by CORS'));
+      },
       credentials: true,
+      methods: ['GET', 'POST'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     },
   });
 

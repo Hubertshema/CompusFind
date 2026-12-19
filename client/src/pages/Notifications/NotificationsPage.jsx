@@ -34,7 +34,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">Notifications</h1>
           <p className="text-xs text-[#65676B]">{unreadCount} unread</p>
@@ -44,9 +44,9 @@ export default function NotificationsPage() {
             type="button"
             disabled={markAllMutation.isPending}
             onClick={() => markAllMutation.mutate()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-[#1877F2] hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-lg bg-white border border-gray-200 text-xs font-semibold text-[#1877F2] hover:bg-gray-50 transition shrink-0"
           >
-            <CheckCheck className="w-4 h-4" />
+            <CheckCheck className="w-4 h-4 shrink-0" />
             Mark all read
           </button>
         )}
@@ -75,14 +75,18 @@ export default function NotificationsPage() {
             return (
               <div
                 key={notif.id}
-                className={`bg-white rounded-xl border p-4 flex items-start justify-between gap-3 ${
+                className={`bg-white rounded-xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
                   notif.isRead ? 'border-gray-200' : 'border-[#1877F2]/40 bg-blue-50/30'
                 }`}
               >
-                <div className="space-y-1 min-w-0">
-                  <p className="font-semibold text-sm text-[#1C1E21]">{notif.title}</p>
-                  <p className="text-sm text-[#65676B]">{notif.message}</p>
-                  <div className="flex items-center gap-3 pt-1">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <p className="font-semibold text-sm text-[#1C1E21] break-words">
+                    {notif.title}
+                  </p>
+                  <p className="text-sm text-[#65676B] break-words leading-relaxed">
+                    {notif.message}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
                     <span className="text-xs text-[#65676B]">
                       {formatRelativeTime(notif.createdAt)}
                     </span>
@@ -101,7 +105,7 @@ export default function NotificationsPage() {
                   <button
                     type="button"
                     onClick={() => markReadMutation.mutate(notif.id)}
-                    className="px-2.5 py-1 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-xs font-semibold text-[#1C1E21] shrink-0"
+                    className="self-start sm:self-center px-3 py-1.5 min-h-[36px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-xs font-semibold text-[#1C1E21] shrink-0 transition"
                   >
                     Mark read
                   </button>

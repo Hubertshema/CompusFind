@@ -131,32 +131,34 @@ export default function ItemDetailsPage() {
         Back to feed
       </Link>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-bold flex items-center justify-center">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden w-full min-w-0">
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-bold flex items-center justify-center shrink-0">
                 {getInitials(reporterName)}
               </div>
-              <div>
-                <p className="font-semibold text-[#1C1E21]">{reporterName}</p>
-                <p className="text-xs text-[#65676B]">
+              <div className="min-w-0">
+                <p className="font-semibold text-[#1C1E21] text-sm sm:text-base truncate">
+                  {reporterName}
+                </p>
+                <p className="text-xs text-[#65676B] truncate">
                   {item.campus?.name ? `${item.campus.name} · ` : ''}
                   Posted {formatRelativeTime(item.createdAt)}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
               <span
-                className={`px-3 py-1 text-xs font-bold rounded-full border ${
+                className={`px-2.5 sm:px-3 py-1 text-xs font-bold rounded-full border ${
                   TYPE_BADGE_CLASSES[item.type] || ''
                 }`}
               >
                 {item.type}
               </span>
               <span
-                className={`px-3 py-1 text-xs font-semibold rounded-full border ${
+                className={`px-2.5 sm:px-3 py-1 text-xs font-semibold rounded-full border ${
                   STATUS_BADGE_CLASSES[item.status] || ''
                 }`}
               >
@@ -165,22 +167,24 @@ export default function ItemDetailsPage() {
             </div>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold text-[#1C1E21]">{item.title}</h1>
+          <h1 className="text-lg sm:text-2xl font-bold text-[#1C1E21] break-words leading-snug">
+            {item.title}
+          </h1>
 
-          <p className="text-sm sm:text-base text-[#1C1E21]/90 whitespace-pre-line leading-relaxed">
+          <p className="text-sm sm:text-base text-[#1C1E21]/90 whitespace-pre-line break-words leading-relaxed">
             {item.description}
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-sm text-[#65676B]">
-            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-sm text-[#65676B]">
+            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2 min-w-0">
               <MapPin className="w-4 h-4 text-[#1877F2] shrink-0" />
               <span className="truncate">{item.location}</span>
             </div>
-            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2 min-w-0">
               <Calendar className="w-4 h-4 text-[#1877F2] shrink-0" />
-              <span>{formatDate(item.itemDate)}</span>
+              <span className="truncate">{formatDate(item.itemDate)}</span>
             </div>
-            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 bg-[#F0F2F5] rounded-lg px-3 py-2 min-w-0">
               <Tag className="w-4 h-4 text-[#1877F2] shrink-0" />
               <span className="truncate">{item.category?.name || 'Uncategorized'}</span>
             </div>
@@ -188,50 +192,55 @@ export default function ItemDetailsPage() {
         </div>
 
         {item.images?.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 px-5 pb-5">
+          <div
+            className={`grid gap-2 px-4 sm:px-5 pb-4 sm:pb-5 ${
+              item.images.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+            }`}
+          >
             {item.images.map((img) => (
-              <img
-                key={img.id}
-                src={img.imageUrl}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-64 object-cover rounded-xl bg-gray-100"
-              />
+              <div key={img.id} className="overflow-hidden rounded-xl bg-gray-100 aspect-[16/10] sm:aspect-[4/3]">
+                <img
+                  src={img.imageUrl}
+                  alt={item.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             ))}
           </div>
         )}
 
         {/* Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
           {!canManage ? (
-            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
               <Link
                 to={`/messages?itemId=${item.id}&userId=${item.userId}`}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold transition"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold transition"
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 shrink-0" />
                 Message Reporter
               </Link>
               {isAuthenticated && ['OPEN', 'CLAIMED'].includes(item.status) && (
                 <button
                   type="button"
                   onClick={() => setShowClaimForm((prev) => !prev)}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-semibold transition"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-semibold transition"
                 >
-                  <ShieldAlert className="w-4 h-4" />
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
                   Submit Ownership Claim
                 </button>
               )}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 w-full justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full justify-between">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-semibold text-[#65676B]">Status:</label>
+                <label className="text-xs font-semibold text-[#65676B] shrink-0">Status:</label>
                 <select
                   value={item.status}
                   disabled={statusMutation.isPending}
                   onChange={(e) => statusMutation.mutate(e.target.value)}
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium bg-white"
+                  className="flex-1 sm:flex-none min-h-[40px] px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium bg-white"
                 >
                   {ITEM_STATUSES.map((status) => (
                     <option key={status} value={status}>
@@ -241,12 +250,12 @@ export default function ItemDetailsPage() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2">
                 <Link
                   to={`/items/${item.id}/edit`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-sm font-semibold text-[#1C1E21]"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-sm font-semibold text-[#1C1E21]"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit className="w-4 h-4 shrink-0" />
                   Edit
                 </Link>
                 <button
@@ -257,9 +266,9 @@ export default function ItemDetailsPage() {
                       deleteMutation.mutate();
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-600"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-600"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4 shrink-0" />
                   Delete
                 </button>
               </div>
@@ -326,17 +335,20 @@ export default function ItemDetailsPage() {
           </h2>
           <div className="space-y-3">
             {claims.map((claim) => (
-              <div key={claim.id} className="border border-gray-200 rounded-xl p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold text-sm text-[#1C1E21]">
-                    {claim.claimant?.fullName || 'Student'} ({claim.claimant?.email})
+              <div key={claim.id} className="border border-gray-200 rounded-xl p-3.5 sm:p-4 space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-sm text-[#1C1E21] break-words min-w-0">
+                    {claim.claimant?.fullName || 'Student'}{' '}
+                    <span className="font-normal text-[#65676B] break-all">
+                      ({claim.claimant?.email})
+                    </span>
                   </p>
-                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#F0F2F5]">
+                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#F0F2F5] shrink-0">
                     {claim.status}
                   </span>
                 </div>
-                <p className="text-sm text-[#1C1E21]">{claim.description}</p>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900">
+                <p className="text-sm text-[#1C1E21] break-words">{claim.description}</p>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-xs text-amber-900 break-words">
                   <strong>Private Verification:</strong> {claim.verificationDetails}
                 </div>
                 {claim.status === 'PENDING' && (
@@ -387,13 +399,15 @@ export default function ItemDetailsPage() {
               <Link
                 key={matchItem.id}
                 to={`/items/${matchItem.id}`}
-                className="block p-3 rounded-xl border border-gray-200 hover:border-[#1877F2] transition"
+                className="block p-3 rounded-xl border border-gray-200 hover:border-[#1877F2] transition min-w-0"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-sm text-[#1C1E21]">{matchItem.title}</p>
-                  <span className="text-xs font-bold text-[#1877F2]">{matchItem.type}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-sm text-[#1C1E21] break-words min-w-0">
+                    {matchItem.title}
+                  </p>
+                  <span className="text-xs font-bold text-[#1877F2] shrink-0">{matchItem.type}</span>
                 </div>
-                <p className="text-xs text-[#65676B]">
+                <p className="text-xs text-[#65676B] truncate">
                   {matchItem.location} · {formatDate(matchItem.itemDate)}
                 </p>
               </Link>

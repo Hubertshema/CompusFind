@@ -137,22 +137,22 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-[#1C1E21]">Admin Dashboard</h1>
-        <span className="text-xs font-semibold text-[#65676B]">
+    <div className="space-y-4 w-full min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">Admin Dashboard</h1>
+        <span className="text-xs font-semibold text-[#65676B] shrink-0">
           Pending Moderation: {stats.pendingModerationReports ?? 0}
         </span>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+            className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition shrink-0 ${
               tab === t.id
                 ? 'bg-[#1877F2] text-white'
                 : 'bg-white text-[#65676B] border border-gray-200 hover:bg-gray-50'
@@ -166,15 +166,15 @@ export default function AdminPage() {
       {/* Overview */}
       {tab === 'overview' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {statCards.map(({ label, value, icon: Icon }) => (
               <div
                 key={label}
-                className="bg-white rounded-xl border border-gray-200 p-4 space-y-1.5 shadow-xs"
+                className="bg-white rounded-xl border border-gray-200 p-4 space-y-1.5 shadow-xs min-w-0"
               >
-                <div className="flex items-center justify-between text-[#65676B]">
-                  <span className="text-xs font-medium">{label}</span>
-                  <Icon className="w-4 h-4 text-[#1877F2]" />
+                <div className="flex items-center justify-between gap-2 text-[#65676B]">
+                  <span className="text-xs font-medium truncate">{label}</span>
+                  <Icon className="w-4 h-4 text-[#1877F2] shrink-0" />
                 </div>
                 <p className="text-2xl font-bold text-[#1C1E21]">{value}</p>
               </div>
@@ -188,15 +188,18 @@ export default function AdminPage() {
             ) : (
               <div className="divide-y divide-gray-100">
                 {recentActivities.map((act) => (
-                  <div key={act.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <div
+                    key={act.id}
+                    className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2"
+                  >
                     <div className="min-w-0">
                       <Link
                         to={`/items/${act.id}`}
-                        className="font-semibold text-sm text-[#1C1E21] hover:text-[#1877F2] truncate block"
+                        className="font-semibold text-sm text-[#1C1E21] hover:text-[#1877F2] break-words block"
                       >
                         {act.title}
                       </Link>
-                      <p className="text-xs text-[#65676B]">
+                      <p className="text-xs text-[#65676B] break-words">
                         {act.reporter?.fullName} · {act.type} · {act.status}
                       </p>
                     </div>
@@ -215,10 +218,13 @@ export default function AdminPage() {
       {tab === 'users' && (
         <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
           {(usersData?.users || []).map((u) => (
-            <div key={u.id} className="p-4 flex items-center justify-between gap-3">
+            <div
+              key={u.id}
+              className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+            >
               <div className="min-w-0">
-                <p className="font-semibold text-sm text-[#1C1E21] truncate">{u.fullName}</p>
-                <p className="text-xs text-[#65676B] truncate">
+                <p className="font-semibold text-sm text-[#1C1E21] break-words">{u.fullName}</p>
+                <p className="text-xs text-[#65676B] break-all">
                   {u.email} · {u.role} · {u.status}
                 </p>
               </div>
@@ -231,7 +237,7 @@ export default function AdminPage() {
                       status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE',
                     })
                   }
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${
+                  className={`self-start sm:self-center px-3.5 py-2 min-h-[36px] rounded-lg text-xs font-semibold shrink-0 transition ${
                     u.status === 'ACTIVE'
                       ? 'bg-rose-50 text-rose-600 hover:bg-rose-100'
                       : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -249,26 +255,27 @@ export default function AdminPage() {
       {tab === 'items' && (
         <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
           {(itemsData?.items || []).map((item) => (
-            <div key={item.id} className="p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0">
+            <div key={item.id} className="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <Link
                   to={`/items/${item.id}`}
-                  className="font-semibold text-sm text-[#1C1E21] hover:text-[#1877F2] truncate block"
+                  className="font-semibold text-sm text-[#1C1E21] hover:text-[#1877F2] break-words block"
                 >
                   {item.title}
                 </Link>
-                <p className="text-xs text-[#65676B]">
+                <p className="text-xs text-[#65676B] break-words">
                   {item.type} · {item.status} · {item.location}
                 </p>
               </div>
               <button
                 type="button"
+                aria-label={`Delete ${item.title}`}
                 onClick={() => {
                   if (window.confirm('Delete this report?')) {
                     deleteItemMutation.mutate(item.id);
                   }
                 }}
-                className="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 shrink-0"
+                className="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 shrink-0 transition"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -285,19 +292,19 @@ export default function AdminPage() {
               e.preventDefault();
               if (newCategoryName.trim()) createCategoryMutation.mutate(newCategoryName.trim());
             }}
-            className="bg-white rounded-xl border border-gray-200 p-4 flex gap-2"
+            className="bg-white rounded-xl border border-gray-200 p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2"
           >
             <input
               type="text"
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="New category name..."
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm"
+              className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
             />
             <button
               type="submit"
               disabled={createCategoryMutation.isPending}
-              className="px-4 py-2 rounded-lg bg-[#1877F2] text-white text-sm font-semibold"
+              className="w-full sm:w-auto px-5 py-2 min-h-[42px] rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold transition"
             >
               Add
             </button>
@@ -305,9 +312,11 @@ export default function AdminPage() {
 
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
             {categories.map((cat) => (
-              <div key={cat.id} className="p-3.5 flex items-center justify-between">
-                <span className="font-semibold text-sm text-[#1C1E21]">{cat.name}</span>
-                <span className="text-xs text-[#65676B]">
+              <div key={cat.id} className="p-3.5 flex items-center justify-between gap-2">
+                <span className="font-semibold text-sm text-[#1C1E21] break-words min-w-0">
+                  {cat.name}
+                </span>
+                <span className="text-xs text-[#65676B] shrink-0">
                   {cat.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
@@ -329,26 +338,26 @@ export default function AdminPage() {
                 });
               }
             }}
-            className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col sm:flex-row gap-2"
+            className="bg-white rounded-xl border border-gray-200 p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2"
           >
             <input
               type="text"
               value={newCampusName}
               onChange={(e) => setNewCampusName(e.target.value)}
               placeholder="Campus name..."
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm"
+              className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
             />
             <input
               type="text"
               value={newCampusCode}
               onChange={(e) => setNewCampusCode(e.target.value)}
               placeholder="Code (e.g. WEST)"
-              className="sm:w-36 px-3 py-2 rounded-lg border border-gray-200 text-sm"
+              className="w-full sm:w-36 min-h-[42px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
             />
             <button
               type="submit"
               disabled={createCampusMutation.isPending}
-              className="px-4 py-2 rounded-lg bg-[#1877F2] text-white text-sm font-semibold"
+              className="w-full sm:w-auto px-4 py-2 min-h-[42px] rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold whitespace-nowrap transition"
             >
               Add Campus
             </button>
@@ -356,14 +365,16 @@ export default function AdminPage() {
 
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
             {campuses.map((c) => (
-              <div key={c.id} className="p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-[#1877F2]" />
-                  <span className="font-semibold text-sm text-[#1C1E21]">
+              <div key={c.id} className="p-3.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Building2 className="w-4 h-4 text-[#1877F2] shrink-0" />
+                  <span className="font-semibold text-sm text-[#1C1E21] break-words">
                     {c.name} ({c.code})
                   </span>
                 </div>
-                <span className="text-xs text-[#65676B]">{c.isActive ? 'Active' : 'Inactive'}</span>
+                <span className="text-xs text-[#65676B] shrink-0">
+                  {c.isActive ? 'Active' : 'Inactive'}
+                </span>
               </div>
             ))}
           </div>
@@ -377,26 +388,28 @@ export default function AdminPage() {
             <p className="p-6 text-center text-sm text-[#65676B]">No moderation reports yet.</p>
           ) : (
             (reportsData?.reports || []).map((rep) => (
-              <div key={rep.id} className="p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-sm text-[#1C1E21]">
+              <div key={rep.id} className="p-3.5 sm:p-4 space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-sm text-[#1C1E21] break-words min-w-0">
                     {rep.targetType} · {rep.reason}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F0F2F5] text-xs font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F0F2F5] text-xs font-bold shrink-0">
                     {rep.status}
                   </span>
                 </div>
-                {rep.details && <p className="text-xs text-[#65676B]">{rep.details}</p>}
+                {rep.details && (
+                  <p className="text-xs text-[#65676B] break-words">{rep.details}</p>
+                )}
                 {rep.status === 'PENDING' && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() =>
                         reviewReportMutation.mutate({ reportId: rep.id, status: 'RESOLVED' })
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
+                      className="inline-flex items-center gap-1 px-3.5 py-2 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       Resolve
                     </button>
                     <button
@@ -404,9 +417,9 @@ export default function AdminPage() {
                       onClick={() =>
                         reviewReportMutation.mutate({ reportId: rep.id, status: 'DISMISSED' })
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-200 text-[#1C1E21] text-xs font-semibold"
+                      className="inline-flex items-center gap-1 px-3.5 py-2 min-h-[36px] rounded-lg bg-gray-200 hover:bg-gray-300 text-[#1C1E21] text-xs font-semibold transition"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
+                      <XCircle className="w-3.5 h-3.5 shrink-0" />
                       Dismiss
                     </button>
                   </div>

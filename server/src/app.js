@@ -16,19 +16,45 @@ app.set('trust proxy', 1);
 app.use(helmet());
 
 // CORS configuration
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim());
+const parseOrigins = (envValue, fallback) => {
+  if (envValue) {
+    return envValue
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean);
+  }
+  return [fallback].filter(Boolean);
+};
+
+const allowedOrigins = parseOrigins(
+  process.env.ALLOWED_ORIGINS,
+  process.env.CLIENT_URL || 'http://localhost:5173'
+);
+
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no Origin header (e.g. curl, mobile apps)
+      if (!origin) {
         return callback(null, true);
       }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      if (isDevelopment) {
+        console.warn(`[CORS] Blocked origin: ${origin}`);
+      }
+
       return callback(new Error('Not allowed by CORS'));
     },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
+    optionsSuccessStatus: 204,
   })
 );
 

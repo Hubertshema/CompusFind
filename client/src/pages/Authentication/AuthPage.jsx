@@ -77,7 +77,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-5 mt-4">
+    <div className="max-w-md mx-auto bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 space-y-5 mt-2 sm:mt-4 w-full">
       <div className="text-center space-y-1">
         <div className="w-12 h-12 rounded-full bg-[#1877F2] text-white font-extrabold text-2xl flex items-center justify-center mx-auto">
           C
@@ -158,11 +158,11 @@ export default function AuthPage() {
               {DEMO_ACCOUNTS.map((acc) => (
                 <div
                   key={acc.email}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F0F2F5] text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#F0F2F5] text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-[#1C1E21]">{acc.role}</p>
-                    <p className="text-[#65676B] truncate">
+                    <p className="text-[#65676B] break-all">
                       {acc.email} · {acc.password}
                     </p>
                   </div>
@@ -172,7 +172,7 @@ export default function AuthPage() {
                       loginForm.setValue('email', acc.email, { shouldValidate: true });
                       loginForm.setValue('password', acc.password, { shouldValidate: true });
                     }}
-                    className="px-2.5 py-1 rounded-md bg-white border border-gray-200 hover:border-[#1877F2] text-[#1877F2] font-semibold shrink-0"
+                    className="w-full sm:w-auto px-3 py-1.5 min-h-[34px] rounded-md bg-white border border-gray-200 hover:border-[#1877F2] text-[#1877F2] font-semibold shrink-0 transition"
                   >
                     Use
                   </button>

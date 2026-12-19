@@ -8,32 +8,32 @@ export default function ItemCard({ item }) {
   const reporterName = item.reporter?.fullName || 'Campus Student';
 
   return (
-    <article className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition hover:shadow-md">
+    <article className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition hover:shadow-md w-full min-w-0">
       {/* Card Header */}
-      <div className="p-4 pb-3 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-semibold flex items-center justify-center shrink-0">
+      <div className="p-3 sm:p-4 pb-2.5 flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1877F2]/10 text-[#1877F2] font-semibold text-xs sm:text-sm flex items-center justify-center shrink-0">
             {getInitials(reporterName)}
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-[#1C1E21] text-sm truncate">{reporterName}</p>
-            <p className="text-xs text-[#65676B]">
+            <p className="text-xs text-[#65676B] truncate">
               {item.campus?.name ? `${item.campus.name} · ` : ''}
               {formatRelativeTime(item.createdAt)}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
           <span
-            className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${
+            className={`px-2.5 py-0.5 text-[11px] sm:text-xs font-bold rounded-full border ${
               TYPE_BADGE_CLASSES[item.type] || 'bg-gray-100 text-gray-700'
             }`}
           >
             {item.type}
           </span>
           <span
-            className={`px-2 py-0.5 text-xs font-medium rounded-full border ${
+            className={`px-2 py-0.5 text-[11px] sm:text-xs font-medium rounded-full border ${
               STATUS_BADGE_CLASSES[item.status] || 'bg-gray-100 text-gray-700'
             }`}
           >
@@ -43,29 +43,31 @@ export default function ItemCard({ item }) {
       </div>
 
       {/* Card Body */}
-      <div className="px-4 pb-3 space-y-2">
+      <div className="px-3 sm:px-4 pb-3 space-y-2">
         <Link
           to={`/items/${item.id}`}
-          className="block text-base sm:text-lg font-bold text-[#1C1E21] hover:text-[#1877F2] transition"
+          className="block text-base sm:text-lg font-bold text-[#1C1E21] hover:text-[#1877F2] transition break-words leading-snug"
         >
           {item.title}
         </Link>
 
-        <p className="text-sm text-[#1C1E21]/85 line-clamp-2">{item.description}</p>
+        <p className="text-sm text-[#1C1E21]/85 line-clamp-3 break-words leading-relaxed">
+          {item.description}
+        </p>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#65676B] pt-1">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-[#1877F2]" />
-            {item.location}
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-[#65676B] pt-1">
+          <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+            <MapPin className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
+            <span className="truncate">{item.location}</span>
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-[#1877F2]" />
+          <span className="inline-flex items-center gap-1 shrink-0">
+            <Calendar className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
             {formatDate(item.itemDate)}
           </span>
           {item.category?.name && (
-            <span className="inline-flex items-center gap-1">
-              <Tag className="w-3.5 h-3.5 text-[#1877F2]" />
-              {item.category.name}
+            <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+              <Tag className="w-3.5 h-3.5 text-[#1877F2] shrink-0" />
+              <span className="truncate">{item.category.name}</span>
             </span>
           )}
         </div>
@@ -73,31 +75,33 @@ export default function ItemCard({ item }) {
 
       {/* Primary Image */}
       {primaryImage && (
-        <Link to={`/items/${item.id}`} className="block bg-gray-100">
-          <img
-            src={primaryImage.imageUrl}
-            alt={item.title}
-            loading="lazy"
-            className="w-full max-h-80 object-cover"
-          />
+        <Link to={`/items/${item.id}`} className="block bg-gray-100 overflow-hidden">
+          <div className="aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
+            <img
+              src={primaryImage.imageUrl}
+              alt={item.title}
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
+          </div>
         </Link>
       )}
 
       {/* Card Footer Actions */}
-      <div className="px-4 py-2.5 border-t border-gray-100 flex items-center gap-2">
+      <div className="px-3 sm:px-4 py-2.5 border-t border-gray-100 grid grid-cols-2 gap-2">
         <Link
           to={`/items/${item.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-sm font-semibold transition"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2.5 sm:px-3 min-h-[42px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
         >
-          <Eye className="w-4 h-4" />
-          View Details
+          <Eye className="w-4 h-4 shrink-0" />
+          <span>View Details</span>
         </Link>
         <Link
           to={`/messages?itemId=${item.id}&userId=${item.userId}`}
-          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-sm font-semibold transition"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2.5 sm:px-3 min-h-[42px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
         >
-          <MessageCircle className="w-4 h-4" />
-          Message
+          <MessageCircle className="w-4 h-4 shrink-0" />
+          <span>Message</span>
         </Link>
       </div>
     </article>
