@@ -17,12 +17,16 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/formatters';
+import useHideOnScroll from '../hooks/useHideOnScroll';
 
 export default function MainLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Facebook-style: hide header + bottom nav on scroll down, reveal on scroll up.
+  // Disabled while the mobile drawer is open so bars stay visible.
+  const navHidden = useHideOnScroll({ threshold: 50, disabled: mobileMenuOpen });
 
   // Close mobile drawer whenever route changes
   useEffect(() => {
@@ -74,9 +78,11 @@ export default function MainLayout() {
   ];
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#F0F2F5] text-[#1C1E21] flex flex-col overflow-hidden">
+    <div className="min-h-screen min-h-[100dvh] bg-[#F0F2F5] text-[#1C1E21] flex flex-col">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe">
+      <header
+        className={`cf-autohide fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe ${navHidden ? '-translate-y-full' : 'translate-y-0'}`}
+      >
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand + Mobile Menu Button */}
           <div className="flex items-center gap-2 min-w-0">
@@ -262,7 +268,7 @@ export default function MainLayout() {
       )}
 
       {/* Main Responsive Shell */}
-      <div className="flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-4 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
+      <div className="flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-header pb-bottom-nav grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
         {/* Left Sidebar (Tablet & Desktop) */}
         <aside className="hidden md:block md:col-span-3 xl:col-span-3">
           <nav className="sticky top-20 space-y-1">
@@ -287,7 +293,7 @@ export default function MainLayout() {
         </aside>
 
         {/* Central Content Area */}
-        <main className="md:col-span-9 lg:col-span-6 min-w-0 w-full flex-1 min-h-0 overflow-y-auto pb-24 md:pb-0 lg:pb-0 pr-2">
+        <main className="md:col-span-9 lg:col-span-6 min-w-0 w-full">
           <Outlet />
         </main>
 
@@ -318,7 +324,7 @@ export default function MainLayout() {
       {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-1 pt-1.5 pb-safe flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"
+        className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 px-1 pt-1.5 pb-safe flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.04)] cf-autohide ${navHidden ? 'translate-y-full' : 'translate-y-0'}`}
       >
         {bottomNavItems.map(({ to, label, icon: Icon }) => (
           <NavLink

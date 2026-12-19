@@ -40,6 +40,41 @@
   padding-top: env(safe-area-inset-top);
 }
 
+/* Facebook-style auto-hiding bars (header + mobile bottom nav) */
+.cf-autohide {
+  transition: transform 0.3s ease-in-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-autohide {
+    transition: none;
+  }
+}
+
+/* Offsets so content isn't hidden under the fixed header / bottom nav.
+   Header: h-14 (3.5rem) on mobile, sm:h-16 (4rem) + safe-area + 1rem spacing. */
+.pt-header {
+  padding-top: calc(3.5rem + env(safe-area-inset-top) + 1rem);
+}
+
+@media (min-width: 640px) {
+  .pt-header {
+    padding-top: calc(4rem + env(safe-area-inset-top) + 1rem);
+  }
+}
+
+/* Bottom nav (~4rem tall + safe-area) is only shown below md (768px). */
+.pb-bottom-nav {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .pb-bottom-nav {
+    padding-bottom: 1.5rem;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

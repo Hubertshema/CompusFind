@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, PackageOpen } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
+import { PackageOpen } from 'lucide-react';
 import { itemService } from '../../services/itemService';
 import { categoryService } from '../../services/categoryService';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -15,8 +15,6 @@ const INITIAL_FILTERS = {
   location: '',
   dateFrom: '',
   dateTo: '',
-  page: 1,
-  limit: 10,
 };
 
 export default function HomePage({ fixedType = '', title = 'Campus Lost & Found Feed' }) {
@@ -29,10 +27,12 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
   const debouncedLocation = useDebounce(filters.location, 350);
 
   const queryParams = {
-    ...filters,
     type: fixedType || filters.type,
+    categoryId: filters.categoryId,
+    location: filters.location,
     search: debouncedSearch,
-    location: debouncedLocation,
+    dateFrom: filters.dateFrom,
+    dateTo: filters.dateTo,
   };
 
   const { data: categories = [] } = useQuery({
@@ -41,10 +41,23 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
     staleTime: 10 * 60 * 1000,
   });
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isError,
+    refetch,
+  } = useInfiniteQuery({
     queryKey: ['items', queryParams],
-    queryFn: () => itemService.list(queryParams),
-    keepPreviousData: true,
+    queryFn: ({ pageParam = 1 }) =>
+      itemService.list({ ...queryParams, page: pageParam }),
+    getNextPageParam: (lastPage) => {
+      const { page, totalPages } = lastPage?.pagination || {};
+      return page < totalPages ? page + 1 : undefined;
+    },
+    initialPageParam: 1,
   });
 
   const handleFilterChange = (patch) => {
@@ -55,18 +68,34 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
     setFilters({ ...INITIAL_FILTERS, type: fixedType });
   };
 
-  const items = data?.items || [];
-  const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0 };
+  const pages = data?.pages || [];
+  const items = pages.flatMap((page) => page?.items || []);
+  const total = pages[0]?.pagination?.total || 0;
+  const isInitialLoading = !data && isFetching;
+  const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">{title}</h1>
-        {!isLoading && (
-          <span className="text-xs font-medium text-[#65676B] shrink-0">
-            {pagination.total} {pagination.total === 1 ? 'report' : 'reports'}
-          </span>
-        )}
+        <span className="text-xs font-medium text-[#65676B] shrink-0">
+          {total} {total === 1 ? 'report' : 'reports'}
+        </span>
       </div>
 
       <ItemFilters
@@ -77,7 +106,7 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
         hideTypeFilter={Boolean(fixedType)}
       />
 
-      {isLoading ? (
+      {isInitialLoading ? (
         <FeedSkeleton count={3} />
       ) : isError ? (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center space-y-3">
@@ -108,32 +137,22 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
             ))}
           </div>
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-gray-200 px-3 sm:px-4 py-3">
-              <button
-                type="button"
-                disabled={pagination.page <= 1}
-                onClick={() => handleFilterChange({ page: pagination.page - 1 })}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 disabled:opacity-40 text-xs sm:text-sm font-semibold transition shrink-0"
-              >
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Previous</span>
-                <span className="sm:hidden">Prev</span>
-              </button>
-              <span className="text-xs sm:text-sm text-[#65676B] font-medium text-center">
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={pagination.page >= pagination.totalPages}
-                onClick={() => handleFilterChange({ page: pagination.page + 1 })}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 disabled:opacity-40 text-xs sm:text-sm font-semibold transition shrink-0"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-4 h-4 shrink-0" />
-              </button>
-            </div>
-          )}
+          <div
+            ref={sentinelRef}
+            className="pb-24"
+            aria-label="Load more sentinel"
+          >
+            {isFetchingNextPage && (
+              <div className="flex justify-center py-4">
+                <FeedSkeleton count={1} />
+              </div>
+            )}
+            {!hasNextPage && (
+              <p className="text-center text-xs text-[#65676B] py-3">
+                No more items
+              </p>
+            )}
+          </div>
         </>
       )}
     </div>
