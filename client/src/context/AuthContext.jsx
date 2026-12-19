@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
+import { connectSocket, disconnectSocket } from '../services/socketService';
 
 const AuthContext = createContext(null);
 
@@ -17,9 +18,13 @@ export function AuthProvider({ children }) {
       }
       try {
         const currentUser = await authService.getMe();
-        if (isMounted) setUser(currentUser);
+        if (isMounted) {
+          setUser(currentUser);
+          connectSocket();
+        }
       } catch {
         localStorage.removeItem('cf_token');
+        disconnectSocket();
         if (isMounted) setUser(null);
       } finally {
         if (isMounted) setIsLoading(false);
@@ -35,6 +40,7 @@ export function AuthProvider({ children }) {
     const { user: loggedInUser, token } = await authService.login(credentials);
     localStorage.setItem('cf_token', token);
     setUser(loggedInUser);
+    connectSocket();
     return loggedInUser;
   };
 
@@ -42,6 +48,7 @@ export function AuthProvider({ children }) {
     const { user: registeredUser, token } = await authService.register(payload);
     localStorage.setItem('cf_token', token);
     setUser(registeredUser);
+    connectSocket();
     return registeredUser;
   };
 
@@ -51,6 +58,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear local session even if request fails
     } finally {
+      disconnectSocket();
       localStorage.removeItem('cf_token');
       setUser(null);
     }
