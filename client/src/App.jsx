@@ -22,6 +22,8 @@ const ChangePasswordPage = lazy(() => import('./pages/Profile/ChangePasswordPage
 const HelpPage = lazy(() => import('./pages/Help/HelpPage'));
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/Terms/TermsPage'));
+const FeedbackPage = lazy(() => import('./pages/Feedback/FeedbackPage'));
+const AdminFeedbackPage = lazy(() => import('./pages/Admin/AdminFeedbackPage'));
 
 export default function App() {
   return (
@@ -37,6 +39,7 @@ export default function App() {
             <Route path="/help" element={<HelpPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/feedback" element={<FeedbackPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/change-password" element={<ChangePasswordPage />} />
@@ -94,6 +97,14 @@ export default function App() {
               element={
                 <ProtectedRoute requireAdmin>
                   <AdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/feedback"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminFeedbackPage />
                 </ProtectedRoute>
               }
             />

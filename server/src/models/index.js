@@ -14,6 +14,7 @@ const ConversationParticipant = require('./ConversationParticipant')(sequelize);
 const Message = require('./Message')(sequelize);
 const Notification = require('./Notification')(sequelize);
 const Report = require('./Report')(sequelize);
+const Feedback = require('./Feedback')(sequelize);
 
 // Campus associations
 Campus.hasMany(User, { foreignKey: 'campusId', as: 'users' });
@@ -120,6 +121,14 @@ Report.belongsTo(User, { foreignKey: 'reporterId', as: 'reporter' });
 User.hasMany(Report, { foreignKey: 'reviewedBy', as: 'reviewedReports' });
 Report.belongsTo(User, { foreignKey: 'reviewedBy', as: 'reviewer' });
 
+// Feedback associations
+User.hasMany(Feedback, {
+  foreignKey: 'userId',
+  as: 'feedback',
+  onDelete: 'SET NULL',
+});
+Feedback.belongsTo(User, { foreignKey: 'userId', as: 'user', onDelete: 'SET NULL' });
+
 module.exports = {
   sequelize,
   Sequelize,
@@ -136,4 +145,5 @@ module.exports = {
   Message,
   Notification,
   Report,
+  Feedback,
 };

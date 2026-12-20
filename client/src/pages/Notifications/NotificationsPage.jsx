@@ -70,6 +70,8 @@ export default function NotificationsPage() {
                 ? `/items/${notif.referenceId}`
                 : notif.referenceType === 'CONVERSATION'
                 ? '/messages'
+                : notif.referenceType === 'FEEDBACK' && notif.referenceId
+                  ? `/feedback?feedbackId=${encodeURIComponent(notif.referenceId)}`
                 : null;
 
             return (

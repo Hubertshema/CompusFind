@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -9,6 +10,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  MessageSquare,
   PlusCircle,
   Search,
   ShieldCheck,
@@ -19,19 +21,24 @@ import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils/formatters';
 import useHideOnScroll from '../hooks/useHideOnScroll';
 import SEOHead from '../components/SEOHead';
+import { connectSocket } from '../services/socketService';
 
 export default function MainLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
   const isFeedRoute = ['/', '/lost', '/found'].includes(location.pathname);
   const isMessagesRoute = location.pathname === '/messages';
+  const isFeedbackRoute =
+    location.pathname === '/feedback' || location.pathname === '/admin/feedback';
   const isItemDetailsRoute = /^\/items\/[^/]+\/?$/.test(location.pathname);
   const isKnownRoute =
     location.pathname === '/' ||
-    /^\/(lost|found|auth|help|privacy|terms|create|my-reports|profile|messages|notifications|admin)\/?$/.test(
+    /^\/(lost|found|auth|help|privacy|terms|create|my-reports|profile|messages|notifications|feedback|admin)\/?$/.test(
       location.pathname
     ) ||
+    /^\/admin\/feedback\/?$/.test(location.pathname) ||
     /^\/items\/[^/]+(?:\/edit)?\/?$/.test(location.pathname);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   // Hide the header and bottom nav while scrolling; keep them visible in the open drawer.
@@ -44,6 +51,17 @@ export default function MainLayout() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const socket = connectSocket();
+    if (!socket) return undefined;
+    const handleNewNotification = () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    };
+    socket.on('notification:new', handleNewNotification);
+    return () => socket.off('notification:new', handleNewNotification);
+  }, [isAuthenticated, queryClient]);
 
   // Prevent background scrolling when mobile drawer is open
   useEffect(() => {
@@ -69,12 +87,14 @@ export default function MainLayout() {
     { to: '/found', label: 'Found Items', icon: Compass },
     { to: '/messages', label: 'Messages', icon: MessageCircle },
     { to: '/my-reports', label: 'My Reports', icon: FileText },
+    { to: '/feedback', label: 'Feedback', icon: MessageSquare },
     { to: '/notifications', label: 'Notifications', icon: Bell },
     { to: '/profile', label: 'Profile', icon: User },
   ];
 
   if (isAdmin) {
     navItems.push({ to: '/admin', label: 'Admin', icon: ShieldCheck });
+    navItems.push({ to: '/admin/feedback', label: 'Feedback Management', icon: MessageSquare });
   }
 
   const bottomNavItems = [
@@ -82,6 +102,7 @@ export default function MainLayout() {
     { to: '/lost', label: 'Search', icon: Search },
     { to: '/messages', label: 'Messages', icon: MessageCircle },
     { to: '/my-reports', label: 'Reports', icon: FileText },
+    { to: '/feedback', label: 'Feedback', icon: MessageSquare },
     {
       to: isAuthenticated ? '/profile' : '/auth',
       label: isAuthenticated ? 'Profile' : 'Sign In',
@@ -270,7 +291,7 @@ export default function MainLayout() {
                 <NavLink
                   key={to}
                   to={to}
-                  end={to === '/'}
+                  end={to === '/' || to === '/admin'}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition ${
                       isActive
@@ -341,7 +362,7 @@ export default function MainLayout() {
         {/* Central Content Area */}
         <main
           className={`md:col-span-9 ${
-            isMessagesRoute ? 'lg:col-span-9' : 'lg:col-span-6'
+            isMessagesRoute || isFeedbackRoute ? 'lg:col-span-9' : 'lg:col-span-6'
           } min-w-0 w-full ${
             isFeedRoute ? 'min-h-0 overflow-y-auto overscroll-contain' : ''
           }`}
@@ -351,7 +372,7 @@ export default function MainLayout() {
         </main>
 
         {/* Right Sidebar (Laptop / Desktop / Large Desktop) */}
-        {!isMessagesRoute && (
+        {!isMessagesRoute && !isFeedbackRoute && (
           <aside className="hidden lg:block lg:col-span-3">
             <div className="sticky top-[4.5rem] space-y-4">
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
@@ -384,7 +405,7 @@ export default function MainLayout() {
           <NavLink
             key={to}
             to={to}
-            end={to === '/'}
+            end={to === '/' || to === '/admin'}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-1 px-2 min-h-[48px] rounded-lg text-[10px] sm:text-[11px] leading-none font-semibold min-w-[52px] flex-1 max-w-[80px] transition active:scale-95 ${
                 isActive ? 'text-[#1877F2]' : 'text-[#65676B]'

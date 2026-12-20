@@ -20,7 +20,8 @@ module.exports = (sequelize) => {
           'CLAIM_APPROVED',
           'CLAIM_REJECTED',
           'POSSIBLE_MATCH',
-          'ITEM_STATUS_CHANGED'
+          'ITEM_STATUS_CHANGED',
+          'FEEDBACK_RESPONSE'
         ),
         allowNull: false,
       },

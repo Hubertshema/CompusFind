@@ -12,6 +12,7 @@ const notificationRoutes = require('./notificationRoutes');
 const reportRoutes = require('./reportRoutes');
 const adminRoutes = require('./adminRoutes');
 const seoRoutes = require('./seoRoutes');
+const feedbackRoutes = require('./feedbackRoutes');
 
 const router = express.Router();
 
@@ -45,6 +46,7 @@ router.use('/messages', messageRoutes);
 router.use('/claims', claimRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/reports', reportRoutes);
+router.use('/feedback', feedbackRoutes);
 router.use('/admin', adminRoutes);
 router.use('/seo', seoRoutes);
 

@@ -2,14 +2,17 @@ const AppError = require('../utils/AppError');
 const { Notification } = require('../models');
 const { getIO } = require('../config/socket');
 
-const createNotification = async ({
-  userId,
-  type,
-  title,
-  message,
-  referenceType = null,
-  referenceId = null,
-}) => {
+const createNotification = async (
+  {
+    userId,
+    type,
+    title,
+    message,
+    referenceType = null,
+    referenceId = null,
+  },
+  { transaction } = {}
+) => {
   const notification = await Notification.create({
     userId,
     type,
@@ -17,11 +20,18 @@ const createNotification = async ({
     message,
     referenceType,
     referenceId,
-  });
+  }, { transaction });
 
-  const io = getIO();
-  if (io) {
-    io.to(`user:${userId}`).emit('notification:new', notification);
+  const emitNotification = () => {
+    const io = getIO();
+    if (io) {
+      io.to(`user:${userId}`).emit('notification:new', notification);
+    }
+  };
+  if (transaction) {
+    transaction.afterCommit(emitNotification);
+  } else {
+    emitNotification();
   }
 
   return notification;
