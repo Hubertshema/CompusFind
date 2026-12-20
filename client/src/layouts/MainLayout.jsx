@@ -338,7 +338,7 @@ export default function MainLayout() {
       >
         {/* Left Sidebar (Tablet & Desktop) */}
         <aside className="hidden md:block md:col-span-3 xl:col-span-3">
-          <nav className="sticky top-[4.5rem] space-y-1">
+          <nav className="sticky top-[4.5rem] -mt-[4.5rem] space-y-1">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -374,7 +374,7 @@ export default function MainLayout() {
         {/* Right Sidebar (Laptop / Desktop / Large Desktop) */}
         {!isMessagesRoute && !isFeedbackRoute && (
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-[4.5rem] space-y-4">
+            <div className="sticky top-[4.5rem] -mt-[4.5rem] space-y-4">
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
                 <h2 className="font-bold text-sm text-[#1C1E21]">CampusFind Tips</h2>
                 <p className="text-xs text-[#65676B] leading-relaxed">
