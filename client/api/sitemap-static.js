@@ -9,6 +9,9 @@ export default function handler(_req, res) {
         { loc: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
         { loc: `${siteUrl}/lost`, changefreq: 'weekly', priority: '0.8' },
         { loc: `${siteUrl}/found`, changefreq: 'weekly', priority: '0.8' },
+        { loc: `${siteUrl}/help`, changefreq: 'weekly', priority: '0.4' },
+        { loc: `${siteUrl}/privacy`, changefreq: 'monthly', priority: '0.3' },
+        { loc: `${siteUrl}/terms`, changefreq: 'monthly', priority: '0.3' },
       ])
     );
   } catch (error) {

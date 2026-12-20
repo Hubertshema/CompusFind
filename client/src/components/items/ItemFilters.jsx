@@ -21,7 +21,7 @@ export default function ItemFilters({
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 space-y-3 w-full min-w-0">
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="flex flex-row gap-2">
         <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 text-[#65676B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -37,7 +37,7 @@ export default function ItemFilters({
           type="button"
           onClick={() => setShowAdvanced((prev) => !prev)}
           aria-expanded={showAdvanced}
-          className={`inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] rounded-full text-sm font-medium transition shrink-0 ${
+          className={`inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 min-h-[42px] rounded-full text-sm font-medium transition shrink-0 whitespace-nowrap ${
             showAdvanced
               ? 'bg-[#1877F2]/10 text-[#1877F2]'
               : 'bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21]'

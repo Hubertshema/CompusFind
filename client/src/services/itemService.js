@@ -27,6 +27,26 @@ export const itemService = {
     return data.data.matches;
   },
 
+  async getLikes(id) {
+    const { data } = await api.get(`/posts/${id}/likes`);
+    return data.data;
+  },
+
+  async like(id) {
+    const { data } = await api.post(`/posts/${id}/like`);
+    return data.data;
+  },
+
+  async unlike(id) {
+    const { data } = await api.delete(`/posts/${id}/like`);
+    return data.data;
+  },
+
+  async recordView(id) {
+    const { data } = await api.post(`/posts/${id}/view`);
+    return data.data;
+  },
+
   async create(formData) {
     const { data } = await api.post('/items', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

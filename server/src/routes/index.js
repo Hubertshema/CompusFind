@@ -39,6 +39,7 @@ router.use('/users', userRoutes);
 router.use('/campuses', campusRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/items', itemRoutes);
+router.use('/posts', itemRoutes);
 router.use('/conversations', conversationRoutes);
 router.use('/messages', messageRoutes);
 router.use('/claims', claimRoutes);

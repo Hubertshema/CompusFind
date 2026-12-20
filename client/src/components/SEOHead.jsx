@@ -55,14 +55,14 @@ export default function SEOHead(props) {
     }
     canonical.href = metadata.canonical;
 
-    let structuredData = document.getElementById('campusfind-structured-data');
-    if (!structuredData) {
-      structuredData = document.createElement('script');
-      structuredData.id = 'campusfind-structured-data';
-      structuredData.type = 'application/ld+json';
-      document.head.appendChild(structuredData);
+    let structuredDataScript = document.getElementById('campusfind-structured-data');
+    if (!structuredDataScript) {
+      structuredDataScript = document.createElement('script');
+      structuredDataScript.id = 'campusfind-structured-data';
+      structuredDataScript.type = 'application/ld+json';
+      document.head.appendChild(structuredDataScript);
     }
-    structuredData.textContent = JSON.stringify(metadata.structuredData);
+    structuredDataScript.textContent = JSON.stringify(metadata.structuredData);
   }, [
     location.pathname,
     location.search,

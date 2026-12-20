@@ -1,6 +1,7 @@
 const { Op } = require('sequelize');
 const AppError = require('../utils/AppError');
 const { User, Item, Claim, Report, Category, Campus } = require('../models');
+const { getPostEngagementStats } = require('./postEngagementService');
 
 const getDashboardStats = async () => {
   const [
@@ -12,6 +13,7 @@ const getDashboardStats = async () => {
     pendingClaims,
     pendingModerationReports,
     recentItems,
+    engagementStats,
   ] = await Promise.all([
     User.count({ where: { role: 'STUDENT' } }),
     Item.count({ where: { type: 'LOST' } }),
@@ -26,6 +28,7 @@ const getDashboardStats = async () => {
       attributes: ['id', 'title', 'type', 'status', 'location', 'createdAt'],
       include: [{ model: User, as: 'reporter', attributes: ['id', 'fullName'] }],
     }),
+    getPostEngagementStats(),
   ]);
 
   return {
@@ -37,6 +40,13 @@ const getDashboardStats = async () => {
       openReports,
       pendingClaims,
       pendingModerationReports,
+      totalPosts: engagementStats.totalPosts,
+      totalLikes: engagementStats.totalLikes,
+      totalViews: engagementStats.totalViews,
+    },
+    engagement: {
+      mostLikedPosts: engagementStats.mostLikedPosts,
+      mostViewedPosts: engagementStats.mostViewedPosts,
     },
     recentActivities: recentItems,
   };

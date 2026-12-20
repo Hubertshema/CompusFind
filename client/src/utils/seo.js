@@ -25,6 +25,21 @@ const PAGE_METADATA = {
     description: 'Sign in to CampusFind to manage reports and contact students.',
     noindex: true,
   },
+  '/help': {
+    title: 'Help and FAQs',
+    description:
+      'Get help searching campus reports, posting lost or found items, submitting a private claim, and arranging a safe handover. Find answers and support options.',
+  },
+  '/privacy': {
+    title: 'Privacy Notice',
+    description:
+      'Read how CampusFind handles account details, public item reports, private claims, messages, uploaded photos, data retention, and privacy requests.',
+  },
+  '/terms': {
+    title: 'Terms of Use',
+    description:
+      'Review CampusFind terms for account use, public reports, private claims, respectful messaging, safe exchanges, moderation, and service availability.',
+  },
 };
 
 const PRIVATE_PATH =

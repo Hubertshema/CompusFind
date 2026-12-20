@@ -236,13 +236,14 @@ const sendMessage = async ({ conversationId, sender, content }) => {
 
   const io = getIO();
   if (io) {
-    io.to(`conversation:${conversationId}`).emit('message:new', fullMessage);
+    const recipientRooms = [
+      `conversation:${conversationId}`,
+      ...otherParticipants.map((participant) => `user:${participant.userId}`),
+    ];
+    io.to(recipientRooms).emit('message:new', fullMessage);
   }
 
   for (const p of otherParticipants) {
-    if (io) {
-      io.to(`user:${p.userId}`).emit('message:new', fullMessage);
-    }
     await notificationService.createNotification({
       userId: p.userId,
       type: 'NEW_MESSAGE',

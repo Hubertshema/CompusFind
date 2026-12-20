@@ -5,6 +5,9 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: t
 
 const isProduction = process.env.NODE_ENV === 'production';
 const databaseUrl = process.env.DATABASE_URL;
+const migrationDatabaseEnvVariable = process.env.DATABASE_URL_UNPOOLED
+  ? 'DATABASE_URL_UNPOOLED'
+  : 'DATABASE_URL';
 
 const baseOptions = {
   dialect: 'postgres',
@@ -29,16 +32,16 @@ const baseOptions = {
 
 const cliConfig = {
   development: {
-    use_env_variable: 'DATABASE_URL',
+    use_env_variable: migrationDatabaseEnvVariable,
     ...baseOptions,
   },
   test: {
-    use_env_variable: 'DATABASE_URL',
+    use_env_variable: migrationDatabaseEnvVariable,
     ...baseOptions,
     logging: false,
   },
   production: {
-    use_env_variable: 'DATABASE_URL',
+    use_env_variable: migrationDatabaseEnvVariable,
     ...baseOptions,
     logging: false,
   },

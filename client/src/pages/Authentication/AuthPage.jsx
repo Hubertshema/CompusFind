@@ -33,6 +33,7 @@ const registerSchema = z.object({
 export default function AuthPage() {
   const [mode, setMode] = useState('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
   const { login, register: registerUser, googleLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -90,12 +91,12 @@ export default function AuthPage() {
     }
   };
 
-  return (
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+  const content = (
       <div className="max-w-md mx-auto bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 space-y-5 mt-2 sm:mt-4 w-full">
         <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-full bg-[#1877F2] text-white font-extrabold text-2xl flex items-center justify-center mx-auto">
-            C
+          <div className="flex items-center justify-center gap-2">
+            <img src="/campusfind-icon.png" alt="" className="w-10 h-10" />
+            <span className="font-bold text-xl text-[#1877F2] tracking-tight">CampusFind</span>
           </div>
           <h1 className="text-xl font-bold text-[#1C1E21]">
             {mode === 'login' ? 'Sign in to CampusFind' : 'Create a Student Account'}
@@ -289,25 +290,28 @@ export default function AuthPage() {
         </div>
 
         <div className="pt-4 border-t border-gray-100">
-          <GoogleLogin
-            onSuccess={handleGoogleLogin}
-            onError={() => toast.error('Google sign-in failed')}
-            text="continue_with"
-            shape="rectangular"
-            size="large"
-            className="w-full py-2.5 rounded-lg border border-gray-200 text-[#1C1E21] font-semibold flex items-center justify-center gap-2 hover:bg-[#F0F2F5] transition"
-          >
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="currentColor"
+          {googleClientId ? (
+            <GoogleLogin
+              onSuccess={handleGoogleLogin}
+              onError={() => toast.error('Google sign-in failed')}
+              text="continue_with"
+              shape="rectangular"
+              size="large"
             >
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.21 1.48-1.59 2.67-3.17 2.67-1.95 0-3.57-1.64-3.57-3.66 0-2.16 1.78-3.96 3.97-3.96 1.19 0 2.27.5 2.94 1.41l-1.91 1.91c-.58.19-1.21.29-1.83.29-1.84 0-3.35-1.48-3.35-3.33 0-1.42.92-2.68 2.29-3.15l-2.05-2.47C10.66 4.59 12.31 3 14.23 3c2.86 0 4.99 2.12 4.99 4.99 0 2.38-1.68 4.33-3.92 4.85v2.83c3.14-.31 5.54-2.84 5.54-5.92z" />
-            </svg>
-            Continue with Google
-          </GoogleLogin>
+              Continue with Google
+            </GoogleLogin>
+          ) : (
+            <p className="text-xs text-center text-[#65676B]" role="status">
+              Google sign-in is not configured. Use email and password.
+            </p>
+          )}
         </div>
       </div>
-    </GoogleOAuthProvider>
+  );
+
+  return googleClientId ? (
+    <GoogleOAuthProvider clientId={googleClientId}>{content}</GoogleOAuthProvider>
+  ) : (
+    content
   );
 }

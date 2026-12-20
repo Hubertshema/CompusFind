@@ -14,6 +14,7 @@ CampusFind is a web-based platform that connects students who have lost belongin
 - **Phase 3 (Messaging, Claims & Notifications):** Completed — Socket.IO real-time messaging (`/api/conversations`, `/api/messages`), ownership claim submission & manual verification (`/api/claims`), rule-based item matching (`/api/items/:id/matches`), and in-app notifications (`/api/notifications`).
 - **Phase 4 (Admin Dashboard):** Completed — Real-time database statistics (`/api/admin/stats`), user suspension/reactivation, category & campus management, moderation reports (`/api/reports`, `/api/admin/reports`), and Admin Dashboard UI.
 - **Phase 5 (Final Testing & Deployment):** Completed — Express `trust proxy` & named `rateLimit` hardening, `client/vercel.json` SPA rewrites, and `render.yaml` backend deployment configuration.
+- **Phase 6 (Post Engagement):** Completed — Per-post likes, unique view counts, room-scoped Socket.IO updates, and admin engagement statistics for `/api/posts` and `/api/items`.
 
 ## Local Development & Testing
 
@@ -35,13 +36,14 @@ npm run dev
 
 ## Deployment (Vercel + Render + Neon)
 
-1. **Neon PostgreSQL:** Provision a Neon database and copy the pooled connection string (`?sslmode=require`) into `DATABASE_URL`.
+1. **Neon PostgreSQL:** Provision a Neon database and copy the pooled connection string (`?sslmode=require`) into `DATABASE_URL`. Set `DATABASE_URL_UNPOOLED` to the direct connection string for running migrations.
 2. **Render (Backend):** Deploy using `render.yaml` (root directory `server`, build `npm install && npm run db:migrate`, start `npm start`, health check `/api/health`) and set `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, and Cloudinary environment variables.
 3. **Vercel (Frontend):** Deploy `client/` and set `VITE_API_BASE_URL`, `VITE_SOCKET_URL`, and `VITE_SITE_URL`.
 
 ### SEO and Search Indexing
 
 - Set `SITE_URL` to the canonical HTTPS frontend origin on Render and Vercel. Set `API_BASE_URL` on Vercel to the Render API origin ending in `/api`. Set `VITE_SITE_URL` on Vercel so client-side canonical and social metadata use the same origin.
+- Likes are unique per authenticated user and post. Detail-page views are counted once per authenticated user, or once per anonymous browser session cookie every 24 hours; view cookies are HTTP-only and no IP addresses are stored.
 - Vercel serves `/robots.txt` and `/sitemap.xml`; sitemap item URLs are read from `/api/seo/items` and include only open reports. Sitemap output switches to an index with 1,000-item child files as the report count grows.
 - To enable IndexNow, configure the same `INDEXNOW_KEY` on Render and Vercel. Vercel serves the verification file at `/<INDEXNOW_KEY>.txt`, and item create/update/status/delete events notify IndexNow. Omitting the key disables notifications.
 - Run `npm run seo:audit -- --origin https://your-domain.example` from `client/` after deployment. It checks raw HTTP route status, initial HTML metadata and headings, robots rules, and sitemap availability.

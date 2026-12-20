@@ -40,6 +40,10 @@ const updateStatusSchema = z.object({
   status: z.enum(ITEM_STATUSES, { message: 'Invalid item status' }),
 });
 
+const itemIdParamSchema = z.object({
+  id: z.string().uuid('Valid item ID is required'),
+});
+
 const listItemsQuerySchema = z.object({
   search: z.string().trim().max(150).optional(),
   type: z.enum(ITEM_TYPES).optional(),
@@ -59,5 +63,6 @@ module.exports = {
   createItemSchema,
   updateItemSchema,
   updateStatusSchema,
+  itemIdParamSchema,
   listItemsQuerySchema,
 };

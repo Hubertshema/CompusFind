@@ -1,8 +1,8 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const https = require('https');
 const { Op } = require('sequelize');
+const { OAuth2Client } = require('google-auth-library');
 const AppError = require('../utils/AppError');
 const { sendEmail } = require('./emailService');
 const { passwordResetTemplate, passwordChangedTemplate, welcomeTemplate } = require('../email-templates');
@@ -210,99 +210,34 @@ const changePassword = async ({ userId, currentPassword, newPassword, confirmNew
   return { user: user.toSafeJSON() };
 };
 
-const GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
-let googleCertsCache = { keys: null, fetchedAt: 0 };
-const CERTS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-
-const fetchGooglePublicKeys = async () => {
-  const now = Date.now();
-  if (googleCertsCache.keys && now - googleCertsCache.fetchedAt < CERTS_CACHE_TTL_MS) {
-    return googleCertsCache.keys;
-  }
-
-  const keys = await new Promise((resolve, reject) => {
-    https
-      .get(GOOGLE_CERTS_URL, (res) => {
-        let data = '';
-        res.on('data', (chunk) => (data += chunk));
-        res.on('end', () => {
-          try {
-            resolve(JSON.parse(data).keys);
-          } catch (e) {
-            reject(new Error('Failed to parse Google public keys'));
-          }
-        });
-      })
-      .on('error', reject);
-  });
-
-  googleCertsCache = { keys, fetchedAt: now };
-  return keys;
-};
-
-const base64UrlDecode = (str) => {
-  let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-  while (base64.length % 4) {
-    base64 += '=';
-  }
-  return Buffer.from(base64, 'base64');
-};
-
 const verifyGoogleIdToken = async (credential) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     throw new AppError('Google OAuth is not configured on the server', 500);
   }
 
-  const parts = credential.split('.');
-  if (parts.length !== 3) {
-    throw new AppError('Invalid Google credential format', 400);
+  try {
+    const client = new OAuth2Client(clientId);
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: clientId,
+    });
+    const payload = ticket.getPayload();
+
+    if (!payload) {
+      throw new AppError('Google token payload is missing', 400);
+    }
+    if (payload.email_verified !== true) {
+      throw new AppError('Google email address is not verified', 400);
+    }
+
+    return payload;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+    throw new AppError('Invalid or expired Google credential', 401);
   }
-
-  const header = JSON.parse(base64UrlDecode(parts[0]).toString('utf8'));
-  const payload = JSON.parse(base64UrlDecode(parts[1]).toString('utf8'));
-
-  if (payload.iss !== 'accounts.google.com' && payload.iss !== 'https://accounts.google.com') {
-    throw new AppError('Invalid Google token issuer', 400);
-  }
-
-  if (payload.aud !== clientId) {
-    throw new AppError('Invalid Google token audience', 400);
-  }
-
-  if (payload.exp && payload.exp * 1000 < Date.now()) {
-    throw new AppError('Google token has expired', 400);
-  }
-
-  const keys = await fetchGooglePublicKeys();
-  const key = keys.find((k) => k.kid === header.kid);
-  if (!key) {
-    throw new AppError('Unable to find matching Google public key', 400);
-  }
-
-  const signingInput = `${parts[0]}.${parts[1]}`;
-  const signature = base64UrlDecode(parts[2]);
-
-  const isValid = await new Promise((resolve) => {
-    const verify = crypto.createVerify(key.alg || 'RS256');
-    verify.update(signingInput);
-    verify.end();
-    resolve(
-      verify.verify(
-        {
-          key: `-----BEGIN PUBLIC KEY-----\n${key.public_key}\n-----END PUBLIC KEY-----`,
-          padding: crypto.constants.RSA_PKCS1_PADDING,
-        },
-        signature
-      )
-    );
-  });
-
-  if (!isValid) {
-    throw new AppError('Invalid Google token signature', 400);
-  }
-
-  return payload;
 };
 
 const googleAuth = async ({ credential }) => {
@@ -323,8 +258,12 @@ const googleAuth = async ({ credential }) => {
 
   const existingByEmail = await User.findOne({ where: { email } });
   if (existingByEmail) {
-    if (existingByEmail.authProvider === 'GOOGLE' && !existingByEmail.googleId) {
-      await existingByEmail.update({ googleId, lastLoginAt: new Date() });
+    if (!existingByEmail.googleId) {
+      await existingByEmail.update({
+        googleId,
+        authProvider: 'GOOGLE',
+        lastLoginAt: new Date(),
+      });
       const token = signToken(existingByEmail);
       return { user: existingByEmail.toSafeJSON(), token };
     }

@@ -5,7 +5,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true
 
 const request = require('supertest');
 const app = require('../src/app');
-const { sequelize, User, Item } = require('../src/models');
+const { sequelize, User, Item, PostLike, PostView } = require('../src/models');
 
 describe('Phase 2: Lost & Found Items, Search, Filters & Upload Validation', () => {
   const ownerEmail = `item.owner.${Date.now()}@campusfind.edu`;
@@ -95,7 +95,68 @@ describe('Phase 2: Lost & Found Items, Search, Filters & Upload Validation', () 
     expect(res.body.success).toBe(true);
     expect(res.body.data.item.type).toBe('LOST');
     expect(res.body.data.item.status).toBe('OPEN');
+    expect(res.body.data.item.viewCount).toBe(0);
+    expect(res.body.data.item.likeCount).toBe(0);
     createdItemId = res.body.data.item.id;
+  });
+
+  it('requires authentication and keeps likes unique for each user and item', async () => {
+    const unauthorizedRes = await request(app).post(`/api/posts/${createdItemId}/like`);
+    expect(unauthorizedRes.statusCode).toBe(401);
+
+    const firstLike = await request(app)
+      .post(`/api/posts/${createdItemId}/like`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    const duplicateLike = await request(app)
+      .post(`/api/posts/${createdItemId}/like`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    const secondUserLike = await request(app)
+      .post(`/api/posts/${createdItemId}/like`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(firstLike.statusCode).toBe(200);
+    expect(duplicateLike.body.data.likeCount).toBe(1);
+    expect(secondUserLike.body.data.likeCount).toBe(2);
+
+    const currentLikes = await request(app)
+      .get(`/api/posts/${createdItemId}/likes`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    expect(currentLikes.body.data).toMatchObject({ likeCount: 2, isLiked: true });
+
+    const unlike = await request(app)
+      .delete(`/api/posts/${createdItemId}/like`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    expect(unlike.body.data).toMatchObject({ likeCount: 1, isLiked: false });
+
+    await request(app)
+      .delete(`/api/posts/${createdItemId}/like`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+  });
+
+  it('deduplicates authenticated and anonymous views and excludes the author', async () => {
+    const authorView = await request(app)
+      .post(`/api/posts/${createdItemId}/view`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(authorView.body.data).toMatchObject({ viewCount: 0, counted: false });
+
+    const visitor = request.agent(app);
+    const firstView = await visitor.post(`/api/posts/${createdItemId}/view`);
+    const repeatedView = await visitor.post(`/api/posts/${createdItemId}/view`);
+    expect(firstView.body.data).toMatchObject({ viewCount: 1, counted: true });
+    expect(repeatedView.body.data).toMatchObject({ viewCount: 1, counted: false });
+
+    const studentView = await request(app)
+      .post(`/api/posts/${createdItemId}/view`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    const repeatedStudentView = await request(app)
+      .post(`/api/posts/${createdItemId}/view`)
+      .set('Authorization', `Bearer ${otherToken}`);
+    expect(studentView.body.data).toMatchObject({ viewCount: 2, counted: true });
+    expect(repeatedStudentView.body.data).toMatchObject({ viewCount: 2, counted: false });
+
+    const savedItem = await Item.findByPk(createdItemId);
+    expect(savedItem.viewCount).toBe(2);
+    expect(await PostView.count({ where: { itemId: createdItemId } })).toBe(2);
   });
 
   it('searches and filters items with pagination', async () => {
@@ -185,11 +246,14 @@ describe('Phase 2: Lost & Found Items, Search, Filters & Upload Validation', () 
     expect(statusRes.statusCode).toBe(200);
     expect(statusRes.body.data.item.status).toBe('RECOVERED');
 
+    const deletedItemId = createdItemId;
     const delRes = await request(app)
       .delete(`/api/items/${createdItemId}`)
       .set('Authorization', `Bearer ${ownerToken}`);
 
     expect(delRes.statusCode).toBe(200);
+    expect(await PostLike.count({ where: { itemId: deletedItemId } })).toBe(0);
+    expect(await PostView.count({ where: { itemId: deletedItemId } })).toBe(0);
     createdItemId = null;
   });
 });

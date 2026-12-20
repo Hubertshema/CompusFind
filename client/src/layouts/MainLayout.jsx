@@ -24,17 +24,21 @@ export default function MainLayout() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const isFeedRoute = ['/', '/lost', '/found'].includes(location.pathname);
+  const isMessagesRoute = location.pathname === '/messages';
   const isItemDetailsRoute = /^\/items\/[^/]+\/?$/.test(location.pathname);
   const isKnownRoute =
     location.pathname === '/' ||
-    /^\/(lost|found|auth|create|my-reports|profile|messages|notifications|admin)\/?$/.test(
+    /^\/(lost|found|auth|help|privacy|terms|create|my-reports|profile|messages|notifications|admin)\/?$/.test(
       location.pathname
     ) ||
     /^\/items\/[^/]+(?:\/edit)?\/?$/.test(location.pathname);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // Facebook-style: hide header + bottom nav on scroll down, reveal on scroll up.
-  // Disabled while the mobile drawer is open so bars stay visible.
-  const navHidden = useHideOnScroll({ threshold: 50, disabled: mobileMenuOpen });
+  // Hide the header and bottom nav while scrolling; keep them visible in the open drawer.
+  const navHidden = useHideOnScroll({
+    threshold: 50,
+    disabled: mobileMenuOpen,
+  });
 
   // Close mobile drawer whenever route changes
   useEffect(() => {
@@ -85,12 +89,37 @@ export default function MainLayout() {
     },
   ];
 
+  const footer = (
+    <footer className="w-full border-t border-gray-200 bg-white">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 pb-bottom-nav flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <p className="text-xs text-[#65676B]">
+          © {new Date().getFullYear()} CampusFind · Campus Lost &amp; Found
+        </p>
+        <nav aria-label="Help and policies" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link to="/help" className="text-[#65676B] hover:text-[#1877F2] hover:underline">
+            Help
+          </Link>
+          <Link to="/privacy" className="text-[#65676B] hover:text-[#1877F2] hover:underline">
+            Privacy
+          </Link>
+          <Link to="/terms" className="text-[#65676B] hover:text-[#1877F2] hover:underline">
+            Terms
+          </Link>
+        </nav>
+      </div>
+    </footer>
+  );
+
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#F0F2F5] text-[#1C1E21] flex flex-col">
+    <div
+      className={`bg-[#F0F2F5] text-[#1C1E21] flex flex-col ${
+        isFeedRoute ? 'h-[100dvh] overflow-hidden' : 'min-h-screen min-h-[100dvh]'
+      }`}
+    >
       {isKnownRoute && !isItemDetailsRoute && <SEOHead />}
       {/* Top Navigation Bar */}
       <header
-        className={`cf-autohide fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe ${navHidden ? '-translate-y-full' : 'translate-y-0'}`}
+        className={`cf-autohide fixed top-0 inset-x-0 z-40 bg-white border-b border-gray-200 shadow-xs pt-safe ${navHidden ? '-translate-y-full md:translate-y-0' : 'translate-y-0'}`}
       >
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand + Mobile Menu Button */}
@@ -104,11 +133,13 @@ export default function MainLayout() {
               <Menu className="w-5 h-5" />
             </button>
 
-            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-base sm:text-lg shrink-0">
-                C
-              </div>
-              <span className="font-bold text-base sm:text-lg text-[#1877F2] tracking-tight truncate">
+            <Link to="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+              <img
+                src="/campusfind-icon.png"
+                alt=""
+                className="w-8 h-8 sm:w-9 sm:h-9 shrink-0"
+              />
+              <span className="font-bold text-base sm:text-lg text-[#1877F2] tracking-tight whitespace-nowrap">
                 CampusFind
               </span>
             </Link>
@@ -188,10 +219,12 @@ export default function MainLayout() {
           <aside className="relative z-10 w-72 max-w-[85vw] bg-white h-full shadow-xl flex flex-col pt-safe pb-safe">
             <div className="px-4 h-14 border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#1877F2] text-white font-extrabold flex items-center justify-center text-sm">
-                  C
-                </div>
-                <span className="font-bold text-base text-[#1877F2]">CampusFind</span>
+                <img
+                  src="/campusfind-icon.png"
+                  alt=""
+                  className="w-8 h-8 shrink-0"
+                />
+                <span className="font-bold text-lg text-[#1877F2] tracking-tight">CampusFind</span>
               </div>
               <button
                 type="button"
@@ -277,7 +310,11 @@ export default function MainLayout() {
       )}
 
       {/* Main Responsive Shell */}
-      <div className="flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-header pb-bottom-nav grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
+      <div
+        className={`flex-1 w-full max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 pt-header pb-bottom-nav grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 ${
+          isFeedRoute ? 'min-h-0 overflow-hidden' : ''
+        }`}
+      >
         {/* Left Sidebar (Tablet & Desktop) */}
         <aside className="hidden md:block md:col-span-3 xl:col-span-3">
           <nav className="sticky top-[4.5rem] space-y-1">
@@ -302,33 +339,41 @@ export default function MainLayout() {
         </aside>
 
         {/* Central Content Area */}
-        <main className="md:col-span-9 lg:col-span-6 min-w-0 w-full">
+        <main
+          className={`md:col-span-9 ${
+            isMessagesRoute ? 'lg:col-span-9' : 'lg:col-span-6'
+          } min-w-0 w-full ${
+            isFeedRoute ? 'min-h-0 overflow-y-auto overscroll-contain' : ''
+          }`}
+        >
           <Outlet />
+          {isFeedRoute && footer}
         </main>
 
         {/* Right Sidebar (Laptop / Desktop / Large Desktop) */}
-        <aside className="hidden lg:block lg:col-span-3">
-          <div className="sticky top-[4.5rem] space-y-4">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
-              <h2 className="font-bold text-sm text-[#1C1E21]">CampusFind Tips</h2>
-              <p className="text-xs text-[#65676B] leading-relaxed">
-                Include clear photos, exact campus building names, and the date an item was lost or
-                found to help reunite belongings faster.
-              </p>
+        {!isMessagesRoute && (
+          <aside className="hidden lg:block lg:col-span-3">
+            <div className="sticky top-[4.5rem] space-y-4">
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
+                <h2 className="font-bold text-sm text-[#1C1E21]">CampusFind Tips</h2>
+                <p className="text-xs text-[#65676B] leading-relaxed">
+                  Include clear photos, exact campus building names, and the date an item was lost
+                  or found to help reunite belongings faster.
+                </p>
+              </div>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
+                <h2 className="font-bold text-sm text-[#1C1E21]">Safe Handover</h2>
+                <p className="text-xs text-[#65676B] leading-relaxed">
+                  Always verify ownership details privately before meeting in a public campus area
+                  such as the library desk or student center.
+                </p>
+              </div>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-2">
-              <h2 className="font-bold text-sm text-[#1C1E21]">Safe Handover</h2>
-              <p className="text-xs text-[#65676B] leading-relaxed">
-                Always verify ownership details privately before meeting in a public campus area
-                such as the library desk or student center.
-              </p>
-            </div>
-            <footer className="px-2 text-[11px] text-[#65676B]">
-              © {new Date().getFullYear()} CampusFind · Campus Lost &amp; Found
-            </footer>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
+
+      {!isFeedRoute && footer}
 
       {/* Mobile Fixed Bottom Navigation */}
       <nav

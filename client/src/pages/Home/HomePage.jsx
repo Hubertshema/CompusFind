@@ -147,8 +147,6 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
     [data]
   );
 
-  const totalReports = data?.pages?.[0]?.pagination?.total ?? items.length;
-
   const currentItemsRef = useRef(items);
   currentItemsRef.current = items;
 
@@ -353,14 +351,7 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">{title}</h1>
-        {!isLoading && (
-          <span className="text-xs font-medium text-[#65676B] shrink-0">
-            {totalReports} {totalReports === 1 ? 'report' : 'reports'}
-          </span>
-        )}
-      </div>
+      <h1 className="text-lg sm:text-xl font-bold text-[#1C1E21]">{title}</h1>
 
       <ItemFilters
         filters={filters}

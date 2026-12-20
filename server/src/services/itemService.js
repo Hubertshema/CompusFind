@@ -1,6 +1,14 @@
 const { Op } = require('sequelize');
 const AppError = require('../utils/AppError');
-const { sequelize, Item, ItemImage, Category, Campus, User } = require('../models');
+const {
+  sequelize,
+  Item,
+  ItemImage,
+  PostLike,
+  Category,
+  Campus,
+  User,
+} = require('../models');
 const { uploadImageBuffer, deleteMultipleImages } = require('./cloudinaryService');
 const { getIO } = require('../config/socket');
 const { notifyIndexNow } = require('./indexNowService');
@@ -39,6 +47,37 @@ const ITEM_INCLUDES = [
   },
 ];
 
+const addEngagementData = async (items, viewerId = null) => {
+  const itemList = Array.isArray(items) ? items : [items];
+  const itemIds = itemList.map((item) => item.id);
+  if (itemIds.length === 0) return items;
+
+  const [likeCounts, viewerLikes] = await Promise.all([
+    PostLike.findAll({
+      attributes: ['itemId', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
+      where: { itemId: { [Op.in]: itemIds } },
+      group: ['itemId'],
+      raw: true,
+    }),
+    viewerId
+      ? PostLike.findAll({
+          attributes: ['itemId'],
+          where: { itemId: { [Op.in]: itemIds }, userId: viewerId },
+          raw: true,
+        })
+      : [],
+  ]);
+  const countsByItem = new Map(likeCounts.map((entry) => [entry.itemId, Number(entry.count)]));
+  const likedItemIds = new Set(viewerLikes.map((entry) => entry.itemId));
+
+  for (const item of itemList) {
+    item.setDataValue('likeCount', countsByItem.get(item.id) || 0);
+    item.setDataValue('isLiked', likedItemIds.has(item.id));
+  }
+
+  return items;
+};
+
 const listItems = async (filters = {}) => {
   const {
     search,
@@ -50,6 +89,7 @@ const listItems = async (filters = {}) => {
     dateFrom,
     dateTo,
     userId,
+    viewerId,
     page = 1,
     limit = 12,
   } = filters;
@@ -95,6 +135,7 @@ const listItems = async (filters = {}) => {
     offset,
     distinct: true,
   });
+  await addEngagementData(rows, viewerId);
 
   return {
     items: rows,
@@ -107,7 +148,7 @@ const listItems = async (filters = {}) => {
   };
 };
 
-const getItemById = async (itemId) => {
+const getItemById = async (itemId, viewerId = null) => {
   const item = await Item.findByPk(itemId, {
     include: ITEM_INCLUDES,
     order: [[{ model: ItemImage, as: 'images' }, 'sortOrder', 'ASC']],
@@ -117,6 +158,7 @@ const getItemById = async (itemId) => {
     throw new AppError('Item report not found', 404);
   }
 
+  await addEngagementData(item, viewerId);
   return item;
 };
 
@@ -178,7 +220,7 @@ const createItem = async ({ user, data, files = [] }) => {
       return item.id;
     });
 
-    const createdItem = await getItemById(createdId);
+    const createdItem = await getItemById(createdId, user.id);
     emitFeedEvent('item:created', { item: createdItem }, createdItem.campusId);
     void notifyIndexNow(createdItem.id);
     return createdItem;
@@ -270,7 +312,7 @@ const updateItem = async ({ itemId, user, data, files = [] }) => {
     await deleteMultipleImages(imagesToDelete.map((img) => img.publicId));
   }
 
-  const updatedItem = await getItemById(item.id);
+  const updatedItem = await getItemById(item.id, user.id);
   emitFeedEvent('item:updated', { item: updatedItem }, updatedItem.campusId);
   void notifyIndexNow(updatedItem.id);
   return updatedItem;
@@ -286,7 +328,7 @@ const updateItemStatus = async ({ itemId, user, status }) => {
   const previousStatus = item.status;
   await item.update({ status });
 
-  const updatedItem = await getItemById(item.id);
+  const updatedItem = await getItemById(item.id, user.id);
   emitFeedEvent(
     'item:statusChanged',
     {

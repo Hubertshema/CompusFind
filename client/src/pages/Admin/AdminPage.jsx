@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Building2,
   CheckCircle2,
+  Eye,
   FolderTree,
+  Heart,
   Package,
   ShieldAlert,
   Trash2,
@@ -125,6 +127,7 @@ export default function AdminPage() {
   }
 
   const stats = statsData?.stats || {};
+  const engagement = statsData?.engagement || {};
   const recentActivities = statsData?.recentActivities || [];
 
   const statCards = [
@@ -134,6 +137,9 @@ export default function AdminPage() {
     { label: 'Recovered / Returned', value: stats.recoveredItems ?? 0, icon: CheckCircle2 },
     { label: 'Open Reports', value: stats.openReports ?? 0, icon: FolderTree },
     { label: 'Pending Claims', value: stats.pendingClaims ?? 0, icon: ShieldAlert },
+    { label: 'Total Posts', value: stats.totalPosts ?? 0, icon: Package },
+    { label: 'Total Likes', value: stats.totalLikes ?? 0, icon: Heart },
+    { label: 'Total Views', value: stats.totalViews ?? 0, icon: Eye },
   ];
 
   return (
@@ -179,6 +185,55 @@ export default function AdminPage() {
                 <p className="text-2xl font-bold text-[#1C1E21]">{value}</p>
               </div>
             ))}
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+            <h2 className="font-bold text-sm text-[#1C1E21]">Post Engagement</h2>
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {[
+                {
+                  title: 'Most Liked Posts',
+                  posts: engagement.mostLikedPosts || [],
+                  countLabel: 'likes',
+                  countKey: 'likeCount',
+                  Icon: Heart,
+                },
+                {
+                  title: 'Most Viewed Posts',
+                  posts: engagement.mostViewedPosts || [],
+                  countLabel: 'views',
+                  countKey: 'viewCount',
+                  Icon: Eye,
+                },
+              ].map(({ title, posts, countLabel, countKey, Icon }) => (
+                <section key={title} className="min-w-0">
+                  <h3 className="mb-2 text-xs font-semibold text-[#65676B]">{title}</h3>
+                  {posts.length === 0 ? (
+                    <p className="text-sm text-[#65676B]">No posts yet.</p>
+                  ) : (
+                    <ol className="divide-y divide-gray-100">
+                      {posts.map((post) => (
+                        <li
+                          key={post.id}
+                          className="flex items-center justify-between gap-3 py-2"
+                        >
+                          <Link
+                            to={`/items/${post.id}`}
+                            className="min-w-0 truncate text-sm font-medium text-[#1C1E21] hover:text-[#1877F2]"
+                          >
+                            {post.title}
+                          </Link>
+                          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[#65676B]">
+                            <Icon className="h-3.5 w-3.5" />
+                            {Number(post[countKey] || 0)} {countLabel}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
+              ))}
+            </div>
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">

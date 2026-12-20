@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Eye, MapPin, MessageCircle, Tag } from 'lucide-react';
+import { Calendar, Eye, MapPin, MessageCircle, ShieldAlert, Tag } from 'lucide-react';
 import { STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../constants';
+import PostEngagement from './PostEngagement';
 import {
   formatDate,
   formatRelativeTime,
@@ -95,23 +96,44 @@ export default function ItemCard({ item }) {
         </Link>
       )}
 
-      {/* Card Footer Actions */}
-      <div className="px-3 sm:px-4 py-2.5 border-t border-gray-100 grid grid-cols-2 gap-2">
-        <Link
-          to={`/items/${item.id}`}
-          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2.5 sm:px-3 min-h-[42px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
-        >
-          <Eye className="w-4 h-4 shrink-0" />
-          <span>View Details</span>
-        </Link>
-        <Link
-          to={`/messages?itemId=${item.id}&userId=${item.userId}`}
-          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2.5 sm:px-3 min-h-[42px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
-        >
-          <MessageCircle className="w-4 h-4 shrink-0" />
-          <span>Message</span>
-        </Link>
-      </div>
+      <PostEngagement
+        item={item}
+        leadingAction={
+          <Link
+            to={`/items/${item.id}`}
+            aria-label="View item details"
+            title="View item details"
+            className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0"
+          >
+            <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>View</span>
+          </Link>
+        }
+        actions={
+          <>
+            <Link
+              to={`/messages?itemId=${item.id}&userId=${item.userId}`}
+              aria-label="Comment on item"
+              title="Comment on item"
+              className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Comment</span>
+            </Link>
+            {['OPEN', 'CLAIMED'].includes(item.status) && (
+              <Link
+                to={`/items/${item.id}`}
+                aria-label="Open item to submit an ownership claim"
+                title="Submit ownership claim"
+                className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+              >
+                <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Claim</span>
+              </Link>
+            )}
+          </>
+        }
+      />
     </article>
   );
 }

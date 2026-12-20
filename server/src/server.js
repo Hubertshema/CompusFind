@@ -8,6 +8,7 @@ const app = require('./app');
 const { testConnection } = require('./config/database');
 const { initSocket } = require('./config/socket');
 const registerChatHandlers = require('./sockets/chatSocket');
+const registerPostHandlers = require('./sockets/postSocket');
 
 const PORT = Number(process.env.PORT) || 5000;
 
@@ -21,7 +22,10 @@ const startServer = async () => {
   }
 
   const server = http.createServer(app);
-  initSocket(server, registerChatHandlers);
+  initSocket(server, (io, socket) => {
+    registerChatHandlers(io, socket);
+    registerPostHandlers(io, socket);
+  });
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`CampusFind server running on http://localhost:${PORT} (${process.env.NODE_ENV || 'development'})`);

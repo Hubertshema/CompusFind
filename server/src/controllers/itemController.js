@@ -3,7 +3,10 @@ const itemService = require('../services/itemService');
 const matchingService = require('../services/matchingService');
 
 const listItems = asyncHandler(async (req, res) => {
-  const result = await itemService.listItems(req.query);
+  const result = await itemService.listItems({
+    ...req.query,
+    viewerId: req.user?.id,
+  });
   res.status(200).json({
     success: true,
     data: result,
@@ -14,6 +17,7 @@ const listMyItems = asyncHandler(async (req, res) => {
   const result = await itemService.listItems({
     ...req.query,
     userId: req.user.id,
+    viewerId: req.user.id,
   });
   res.status(200).json({
     success: true,
@@ -22,7 +26,7 @@ const listMyItems = asyncHandler(async (req, res) => {
 });
 
 const getItem = asyncHandler(async (req, res) => {
-  const item = await itemService.getItemById(req.params.id);
+  const item = await itemService.getItemById(req.params.id, req.user?.id);
   res.status(200).json({
     success: true,
     data: { item },

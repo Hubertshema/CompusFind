@@ -6,6 +6,8 @@ const User = require('./User')(sequelize);
 const Category = require('./Category')(sequelize);
 const Item = require('./Item')(sequelize);
 const ItemImage = require('./ItemImage')(sequelize);
+const PostLike = require('./PostLike')(sequelize);
+const PostView = require('./PostView')(sequelize);
 const Claim = require('./Claim')(sequelize);
 const Conversation = require('./Conversation')(sequelize);
 const ConversationParticipant = require('./ConversationParticipant')(sequelize);
@@ -37,6 +39,17 @@ Item.belongsTo(User, { foreignKey: 'userId', as: 'reporter' });
 // Item & ItemImage associations
 Item.hasMany(ItemImage, { foreignKey: 'itemId', as: 'images', onDelete: 'CASCADE' });
 ItemImage.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+
+// Item engagement associations
+Item.hasMany(PostLike, { foreignKey: 'itemId', as: 'likes', onDelete: 'CASCADE' });
+PostLike.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+User.hasMany(PostLike, { foreignKey: 'userId', as: 'postLikes', onDelete: 'CASCADE' });
+PostLike.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+Item.hasMany(PostView, { foreignKey: 'itemId', as: 'views', onDelete: 'CASCADE' });
+PostView.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+User.hasMany(PostView, { foreignKey: 'userId', as: 'postViews', onDelete: 'CASCADE' });
+PostView.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
 // Claim associations
 Item.hasMany(Claim, { foreignKey: 'itemId', as: 'claims', onDelete: 'CASCADE' });
@@ -115,6 +128,8 @@ module.exports = {
   Category,
   Item,
   ItemImage,
+  PostLike,
+  PostView,
   Claim,
   Conversation,
   ConversationParticipant,

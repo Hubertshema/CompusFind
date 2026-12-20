@@ -12,7 +12,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ItemCardSkeleton } from '../../components/skeletons';
@@ -21,6 +21,9 @@ import { ITEM_STATUSES, STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../c
 import { useAuth } from '../../context/AuthContext';
 import { claimService } from '../../services/claimService';
 import { itemService } from '../../services/itemService';
+import { connectSocket } from '../../services/socketService';
+import PostEngagement from '../../components/items/PostEngagement';
+import { updatePostEngagementCache } from '../../utils/postEngagement';
 import {
   formatDate,
   formatRelativeTime,
@@ -33,7 +36,8 @@ export default function ItemDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin, isLoading: isAuthLoading } = useAuth();
+  const recordedViews = useRef(new Set());
 
   const [showClaimForm, setShowClaimForm] = useState(false);
   const [claimDesc, setClaimDesc] = useState('');
@@ -43,6 +47,57 @@ export default function ItemDetailsPage() {
     queryKey: ['item', id],
     queryFn: () => itemService.getById(id),
   });
+
+  useEffect(() => {
+    if (!item || isAuthLoading || recordedViews.current.has(id)) return;
+    recordedViews.current.add(id);
+
+    if (item.userId === user?.id) return;
+
+    itemService
+      .recordView(id)
+      .then(({ viewCount }) => {
+        updatePostEngagementCache(queryClient, id, (currentItem) => ({
+          viewCount: Math.max(Number(currentItem.viewCount || 0), Number(viewCount || 0)),
+        }));
+      })
+      .catch((error) => {
+        recordedViews.current.delete(id);
+        toast.error(getApiErrorMessage(error));
+      });
+  }, [id, item?.id, item?.userId, isAuthLoading, queryClient, user?.id]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const socket = connectSocket();
+    if (!socket) return undefined;
+
+    const joinPost = () => socket.emit('post:join', id);
+    const handleLikesUpdated = ({ postId, likeCount }) => {
+      if (postId !== id) return;
+      updatePostEngagementCache(queryClient, id, { likeCount: Number(likeCount) });
+      queryClient.invalidateQueries({ queryKey: ['item', id] });
+    };
+    const handleViewsUpdated = ({ postId, viewCount }) => {
+      if (postId !== id) return;
+      updatePostEngagementCache(queryClient, id, (currentItem) => ({
+        viewCount: Math.max(Number(currentItem.viewCount || 0), Number(viewCount || 0)),
+      }));
+      queryClient.invalidateQueries({ queryKey: ['item', id] });
+    };
+
+    socket.on('connect', joinPost);
+    socket.on('post:likesUpdated', handleLikesUpdated);
+    socket.on('post:viewsUpdated', handleViewsUpdated);
+    joinPost();
+
+    return () => {
+      socket.off('connect', joinPost);
+      socket.off('post:likesUpdated', handleLikesUpdated);
+      socket.off('post:viewsUpdated', handleViewsUpdated);
+      socket.emit('post:leave', id);
+    };
+  }, [id, isAuthenticated, queryClient]);
 
   const canManage = Boolean(user && item && (user.id === item.userId || isAdmin));
 
@@ -238,29 +293,40 @@ export default function ItemDetailsPage() {
           </div>
         )}
 
-        {/* Actions */}
-        <div className="px-4 sm:px-5 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-          {!canManage ? (
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
-              <Link
-                to={`/messages?itemId=${item.id}&userId=${item.userId}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-sm font-semibold transition"
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                Message Reporter
-              </Link>
-              {isAuthenticated && ['OPEN', 'CLAIMED'].includes(item.status) && (
-                <button
-                  type="button"
-                  onClick={() => setShowClaimForm((prev) => !prev)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-sm font-semibold transition"
+        <PostEngagement
+          item={item}
+          actions={
+            !canManage && (
+              <>
+                <Link
+                  to={`/messages?itemId=${item.id}&userId=${item.userId}`}
+                  aria-label="Message reporter"
+                  title="Message reporter"
+                  className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
                 >
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  Submit Ownership Claim
-                </button>
-              )}
-            </div>
-          ) : (
+                  <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Message</span>
+                </Link>
+                {isAuthenticated && ['OPEN', 'CLAIMED'].includes(item.status) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowClaimForm((prev) => !prev)}
+                    aria-label="Submit ownership claim"
+                    title="Submit ownership claim"
+                    className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+                  >
+                    <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Claim</span>
+                  </button>
+                )}
+              </>
+            )
+          }
+        />
+
+        {/* Owner Actions */}
+        {canManage && (
+          <div className="px-4 sm:px-5 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full justify-between">
               <div className="flex items-center gap-2">
                 <label className="text-xs font-semibold text-[#65676B] shrink-0">Status:</label>
@@ -301,8 +367,8 @@ export default function ItemDetailsPage() {
                 </button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Ownership Claim Submission Form */}
