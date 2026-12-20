@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import PasswordInput from '../../components/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../utils/formatters';
 
@@ -84,11 +85,10 @@ export default function ResetPasswordPage() {
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-3.5">
         <div>
           <label className="block text-sm font-semibold mb-1">New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             {...form.register('password')}
             placeholder="Minimum 8 characters"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
           />
           {form.formState.errors.password && (
             <p className="text-xs text-rose-600 mt-1">
@@ -99,11 +99,10 @@ export default function ResetPasswordPage() {
 
         <div>
           <label className="block text-sm font-semibold mb-1">Confirm New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             {...form.register('confirmPassword')}
             placeholder="Confirm your password"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
           />
           {form.formState.errors.confirmPassword && (
             <p className="text-xs text-rose-600 mt-1">

@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
+import PasswordInput from '../../components/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { campusService } from '../../services/campusService';
 import { getApiErrorMessage } from '../../utils/formatters';
@@ -147,10 +148,9 @@ export default function AuthPage() {
 
               <div>
                 <label className="block text-sm font-semibold mb-1">Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   {...loginForm.register('password')}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
                 />
                 {loginForm.formState.errors.password && (
                   <p className="text-xs text-rose-600 mt-1">
@@ -265,11 +265,10 @@ export default function AuthPage() {
 
               <div>
                 <label className="block text-sm font-semibold mb-1">Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   {...registerForm.register('password')}
                   placeholder="Minimum 8 characters"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
                 />
                 {registerForm.formState.errors.password && (
                   <p className="text-xs text-rose-600 mt-1">

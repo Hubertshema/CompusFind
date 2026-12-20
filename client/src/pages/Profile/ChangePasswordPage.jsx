@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import PasswordInput from '../../components/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../utils/formatters';
 
@@ -65,11 +66,10 @@ export default function ChangePasswordPage() {
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-3.5">
         <div>
           <label className="block text-sm font-semibold mb-1">Current Password</label>
-          <input
-            type="password"
+          <PasswordInput
             {...form.register('currentPassword')}
             placeholder="Enter your current password"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
           />
           {form.formState.errors.currentPassword && (
             <p className="text-xs text-rose-600 mt-1">
@@ -80,11 +80,10 @@ export default function ChangePasswordPage() {
 
         <div>
           <label className="block text-sm font-semibold mb-1">New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             {...form.register('newPassword')}
             placeholder="Minimum 8 characters"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
           />
           {form.formState.errors.newPassword && (
             <p className="text-xs text-rose-600 mt-1">
@@ -95,11 +94,10 @@ export default function ChangePasswordPage() {
 
         <div>
           <label className="block text-sm font-semibold mb-1">Confirm New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             {...form.register('confirmNewPassword')}
             placeholder="Confirm your new password"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
           />
           {form.formState.errors.confirmNewPassword && (
             <p className="text-xs text-rose-600 mt-1">
