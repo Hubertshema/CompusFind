@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { authService } from '../services/authService';
 import { connectSocket, disconnectSocket } from '../services/socketService';
 
@@ -31,8 +32,27 @@ export function AuthProvider({ children }) {
       }
     };
     initAuth();
+
+    const handleUnauthorized = () => {
+      localStorage.removeItem('cf_token');
+      disconnectSocket();
+      if (isMounted) {
+        setUser((prev) => {
+          if (prev) {
+            toast.error('Your session expired. Please sign in again.', {
+              id: 'cf-session-expired',
+            });
+          }
+          return null;
+        });
+      }
+    };
+
+    window.addEventListener('cf:unauthorized', handleUnauthorized);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('cf:unauthorized', handleUnauthorized);
     };
   }, []);
 

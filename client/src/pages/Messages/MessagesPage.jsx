@@ -270,7 +270,7 @@ export default function MessagesPage() {
           ? { maxHeight: `min(calc(100dvh - 9rem), ${keyboardPanelHeight}px)` }
           : undefined
       }
-      className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 w-full min-w-0 h-[calc(100dvh-9rem)] max-h-[calc(100dvh-9rem)] flex flex-col"
+      className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 w-full min-w-0 h-[calc(100dvh-9rem)] max-h-[calc(100dvh-9rem)]"
     >
       {/* Conversation List */}
       <div

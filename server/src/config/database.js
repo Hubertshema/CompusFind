@@ -15,7 +15,7 @@ const baseOptions = {
   dialectOptions: {
     ssl: {
       require: true,
-      rejectUnauthorized: false,
+      rejectUnauthorized: true,
     },
   },
   pool: {

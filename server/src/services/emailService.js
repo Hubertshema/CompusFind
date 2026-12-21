@@ -13,6 +13,13 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const logoAttachment = {
+  filename: 'campusfind-icon.png',
+  path: path.resolve(__dirname, '../email-templates/assets/campusfind-icon.png'),
+  cid: 'campusfind-logo',
+  contentDisposition: 'inline',
+};
+
 const sendEmail = async ({ to, subject, html, text }) => {
   const mailOptions = {
     from: process.env.EMAIL_FROM || 'CampusFind <noreply@campusfind.edu>',
@@ -20,6 +27,7 @@ const sendEmail = async ({ to, subject, html, text }) => {
     subject,
     html,
     text,
+    ...(html && html.includes('src="cid:campusfind-logo"') ? { attachments: [logoAttachment] } : {}),
   };
 
   const info = await transporter.sendMail(mailOptions);

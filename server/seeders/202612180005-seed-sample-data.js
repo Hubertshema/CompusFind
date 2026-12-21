@@ -4,6 +4,8 @@ const { randomUUID } = require('crypto');
 
 module.exports = {
   async up(queryInterface) {
+    if (process.env.NODE_ENV !== 'development') return;
+
     const existingCheck = await queryInterface.sequelize.query(
       `SELECT id FROM items WHERE title = 'Silver Dell XPS 13 Laptop' LIMIT 1`,
       { type: queryInterface.sequelize.QueryTypes.SELECT }
@@ -28,7 +30,9 @@ module.exports = {
     const aliceId = userByEmail['alice.uwimana@campusfind.edu'];
     const brianId = userByEmail['brian.mugisha@campusfind.edu'];
     const claireId = userByEmail['claire.niyonsenga@campusfind.edu'];
-    const adminId = userByEmail['admin@campusfind.edu'];
+    const adminId = process.env.SEED_ADMIN_EMAIL
+      ? userByEmail[process.env.SEED_ADMIN_EMAIL]
+      : null;
 
     if (!aliceId || !brianId || !claireId) {
       throw new Error('Sample student users must be seeded before sample data.');
@@ -490,6 +494,8 @@ module.exports = {
   },
 
   async down(queryInterface) {
+    if (process.env.NODE_ENV !== 'development') return;
+
     await queryInterface.bulkDelete('reports', null, {});
     await queryInterface.bulkDelete('notifications', null, {});
     await queryInterface.bulkDelete('messages', null, {});

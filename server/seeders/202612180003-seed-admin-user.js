@@ -5,7 +5,12 @@ const bcrypt = require('bcrypt');
 
 module.exports = {
   async up(queryInterface) {
-    const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@campusfind.edu';
+    const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!adminEmail || !adminPassword || !adminPassword.trim()) {
+      throw new Error('SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be explicitly configured.');
+    }
+
     const existing = await queryInterface.sequelize.query(
       `SELECT id FROM users WHERE email = :email LIMIT 1`,
       {
@@ -25,7 +30,7 @@ module.exports = {
       throw new Error('Main campus must be seeded before creating admin user.');
     }
 
-    const passwordHash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || 'Admin@123456', 12);
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
     const now = new Date();
 
     await queryInterface.bulkInsert('users', [
@@ -45,7 +50,10 @@ module.exports = {
   },
 
   async down(queryInterface) {
-    const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@campusfind.edu';
+    const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+    if (!adminEmail) {
+      throw new Error('SEED_ADMIN_EMAIL must be configured before undoing the admin seeder.');
+    }
     await queryInterface.bulkDelete('users', { email: adminEmail });
   },
 };

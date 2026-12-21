@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin } from '@react-oauth/google';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,13 +15,6 @@ const loginSchema = z.object({
   email: z.string().email('Valid email is required'),
   password: z.string().min(1, 'Password is required'),
 });
-
-const DEMO_ACCOUNTS = [
-  { role: 'Admin', email: 'admin@campusfind.edu', password: 'Admin@123456' },
-  { role: 'Student 1', email: 'alice.uwimana@campusfind.edu', password: 'Student@123' },
-  { role: 'Student 2', email: 'brian.mugisha@campusfind.edu', password: 'Student@123' },
-  { role: 'Student 3', email: 'claire.niyonsenga@campusfind.edu', password: 'Student@123' },
-];
 
 const registerSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required'),
@@ -135,6 +128,7 @@ export default function AuthPage() {
                 <label className="block text-sm font-semibold mb-1">Email</label>
                 <input
                   type="email"
+                  autoComplete="email"
                   {...loginForm.register('email')}
                   placeholder="student@university.edu"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
@@ -149,6 +143,7 @@ export default function AuthPage() {
               <div>
                 <label className="block text-sm font-semibold mb-1">Password</label>
                 <PasswordInput
+                  autoComplete="current-password"
                   {...loginForm.register('password')}
                   className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
                 />
@@ -167,35 +162,7 @@ export default function AuthPage() {
                 {isSubmitting ? 'Signing in...' : 'Sign In'}
               </button>
 
-              <div className="pt-3 border-t border-gray-100 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#65676B]">
-                  Demo Accounts
-                </p>
-                <div className="space-y-1.5">
-                  {DEMO_ACCOUNTS.map((acc) => (
-                    <div
-                      key={acc.email}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#F0F2F5] text-xs"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-semibold text-[#1C1E21]">{acc.role}</p>
-                        <p className="text-[#65676B] break-all">
-                          {acc.email} · {acc.password}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          loginForm.setValue('email', acc.email, { shouldValidate: true });
-                          loginForm.setValue('password', acc.password, { shouldValidate: true });
-                        }}
-                        className="w-full sm:w-auto px-3 py-1.5 min-h-[34px] rounded-md bg-white border border-gray-200 hover:border-[#1877F2] text-[#1877F2] font-semibold shrink-0 transition"
-                      >
-                        Use
-                      </button>
-                    </div>
-                  ))}
-                </div>
+              <div className="pt-3 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => navigate('/forgot-password', { replace: true })}
@@ -211,6 +178,7 @@ export default function AuthPage() {
                 <label className="block text-sm font-semibold mb-1">Full Name</label>
                 <input
                   type="text"
+                  autoComplete="name"
                   {...registerForm.register('fullName')}
                   placeholder="Jane Doe"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
@@ -226,6 +194,7 @@ export default function AuthPage() {
                 <label className="block text-sm font-semibold mb-1">University Email</label>
                 <input
                   type="email"
+                  autoComplete="email"
                   {...registerForm.register('email')}
                   placeholder="jane.doe@university.edu"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
@@ -266,6 +235,7 @@ export default function AuthPage() {
               <div>
                 <label className="block text-sm font-semibold mb-1">Password</label>
                 <PasswordInput
+                  autoComplete="new-password"
                   {...registerForm.register('password')}
                   placeholder="Minimum 8 characters"
                   className="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
@@ -308,9 +278,5 @@ export default function AuthPage() {
       </div>
   );
 
-  return googleClientId ? (
-    <GoogleOAuthProvider clientId={googleClientId}>{content}</GoogleOAuthProvider>
-  ) : (
-    content
-  );
+  return content;
 }

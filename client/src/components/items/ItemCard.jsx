@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Eye, MapPin, MessageCircle, ShieldAlert, Tag } from 'lucide-react';
+import { Calendar, MapPin, MessageCircle, ShieldAlert, Tag } from 'lucide-react';
 import { STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../constants';
+import useTrackPostView from '../../hooks/useTrackPostView';
 import PostEngagement from './PostEngagement';
 import {
   formatDate,
@@ -10,11 +11,15 @@ import {
 } from '../../utils/formatters';
 
 export default function ItemCard({ item }) {
+  const cardRef = useTrackPostView(item);
   const primaryImage = item.images?.find((img) => img.isPrimary) || item.images?.[0];
   const reporterName = item.reporter?.fullName || 'Campus Student';
 
   return (
-    <article className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition hover:shadow-md w-full min-w-0">
+    <article
+      ref={cardRef}
+      className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transition hover:shadow-md w-full min-w-0"
+    >
       {/* Card Header */}
       <div className="p-3 sm:p-4 pb-2.5 flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -98,37 +103,25 @@ export default function ItemCard({ item }) {
 
       <PostEngagement
         item={item}
-        leadingAction={
-          <Link
-            to={`/items/${item.id}`}
-            aria-label="View item details"
-            title="View item details"
-            className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#F0F2F5] hover:bg-gray-200 text-[#1C1E21] text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0"
-          >
-            <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>View</span>
-          </Link>
-        }
+        viewHref={`/items/${item.id}`}
         actions={
           <>
             <Link
               to={`/messages?itemId=${item.id}&userId=${item.userId}`}
-              aria-label="Comment on item"
-              title="Comment on item"
-              className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+              aria-label="Message reporter"
+              title="Message reporter"
+              className="flex-1 inline-flex items-center justify-center px-2.5 py-2 min-h-[38px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] transition"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Comment</span>
             </Link>
             {['OPEN', 'CLAIMED'].includes(item.status) && (
               <Link
                 to={`/items/${item.id}`}
-                aria-label="Open item to submit an ownership claim"
+                aria-label="Submit ownership claim"
                 title="Submit ownership claim"
-                className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center px-2.5 py-2 min-h-[38px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Claim</span>
               </Link>
             )}
           </>

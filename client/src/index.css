@@ -31,6 +31,15 @@
   }
 }
 
+/* Prevent iOS Safari auto-zoom on form controls smaller than 16px on mobile */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Mobile safe-area utilities for notched / home-indicator devices */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));

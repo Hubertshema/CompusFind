@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react';
  * Returns `true` when bars should be hidden (user scrolling down past `threshold`),
  * `false` when scrolling up or at the top of the page.
  *
- * - Listens to scroll events from the document and nested scroll containers.
- * - Batches work in requestAnimationFrame.
+ * - Listens to window scroll (passive) and batches work in requestAnimationFrame.
  * - Ignores tiny deltas (`tolerance`) and iOS rubber-band overscroll to avoid jitter.
  * - Only calls setState when the hidden state actually changes.
  */
@@ -29,18 +28,11 @@ export default function useHideOnScroll({ threshold = 50, tolerance = 4, disable
       return undefined;
     }
 
-    lastY.current = Math.max(document.scrollingElement?.scrollTop || window.scrollY, 0);
-    let scrollTarget = document.scrollingElement || document.documentElement;
+    lastY.current = Math.max(window.scrollY, 0);
 
     const update = () => {
       ticking.current = false;
-      const scroller =
-        scrollTarget === document ||
-        scrollTarget === document.documentElement ||
-        scrollTarget === document.body
-          ? document.scrollingElement || document.documentElement
-          : scrollTarget;
-      const y = Math.max(scroller.scrollTop || 0, 0);
+      const y = window.scrollY;
 
       // Top of page (incl. negative overscroll bounce): always visible
       if (y <= 0) {
@@ -50,7 +42,7 @@ export default function useHideOnScroll({ threshold = 50, tolerance = 4, disable
       }
 
       // Ignore bottom overscroll bounce (would register as a fake "scroll up")
-      const maxY = scroller.scrollHeight - scroller.clientHeight;
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
       if (y > maxY) return;
 
       const delta = y - lastY.current;
@@ -62,16 +54,15 @@ export default function useHideOnScroll({ threshold = 50, tolerance = 4, disable
       lastY.current = y;
     };
 
-    const onScroll = (event) => {
-      scrollTarget = event.target;
+    const onScroll = () => {
       if (!ticking.current) {
         ticking.current = true;
         window.requestAnimationFrame(update);
       }
     };
 
-    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    return () => document.removeEventListener('scroll', onScroll, true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, [threshold, tolerance, disabled]);
 
   return hidden;

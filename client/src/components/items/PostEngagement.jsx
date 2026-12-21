@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Eye, Heart } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { itemService } from '../../services/itemService';
 import {
@@ -9,7 +10,7 @@ import {
 } from '../../utils/postEngagement';
 import { getApiErrorMessage } from '../../utils/formatters';
 
-export default function PostEngagement({ item, leadingAction, actions }) {
+export default function PostEngagement({ item, viewHref, actions }) {
   const queryClient = useQueryClient();
   const { isAuthenticated, isLoading } = useAuth();
 
@@ -57,56 +58,62 @@ export default function PostEngagement({ item, leadingAction, actions }) {
   };
 
   const isLiked = Boolean(item.isLiked);
-  const hasInlineActions = Boolean(leadingAction || actions);
   const viewCount = Number(item.viewCount || 0);
   const likeCount = Number(item.likeCount || 0);
+  const viewLabel = `${viewCount} ${viewCount === 1 ? 'view' : 'views'}`;
+  const likeLabel = `${isLiked ? 'Unlike' : 'Like'} this post (${likeCount} ${
+    likeCount === 1 ? 'like' : 'likes'
+  })`;
+
+  const viewClasses =
+    'flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[38px] rounded-lg bg-[#F0F2F5] text-[#1C1E21] text-xs sm:text-sm font-semibold tabular-nums transition';
 
   return (
-    <div
-      className="px-2 sm:px-4 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-1 sm:gap-3"
-    >
-      <div
-        className={`text-sm text-[#65676B] ${
-          hasInlineActions
-            ? 'flex items-center gap-x-2 xl:gap-x-4 whitespace-nowrap shrink-0'
-            : 'flex flex-wrap items-center gap-x-4 gap-y-2'
-        }`}
-      >
-        <span className="inline-flex items-center gap-1" title={`${viewCount} views`}>
-          <Eye className="w-4 h-4 text-[#1877F2]" aria-hidden="true" />
-          <span>{viewCount} views</span>
+    <div className="px-3 sm:px-4 py-2.5 border-t border-gray-100 flex items-center gap-1.5 sm:gap-2">
+      {/* Views: icon + count (clickable link on feed cards) */}
+      {viewHref ? (
+        <Link
+          to={viewHref}
+          aria-label={`View item details (${viewLabel})`}
+          title={`View details · ${viewLabel}`}
+          className={`${viewClasses} hover:bg-gray-200`}
+        >
+          <Eye className="w-4 h-4 text-[#1877F2] shrink-0" aria-hidden="true" />
+          <span>{viewCount}</span>
+        </Link>
+      ) : (
+        <span
+          aria-label={viewLabel}
+          title={viewLabel}
+          className={viewClasses}
+        >
+          <Eye className="w-4 h-4 text-[#1877F2] shrink-0" aria-hidden="true" />
+          <span>{viewCount}</span>
         </span>
-        <span className="inline-flex items-center gap-1" title={`${likeCount} likes`}>
-          <Heart
-            className={`w-4 h-4 ${isLiked ? 'text-rose-500 fill-rose-500' : 'text-rose-500'}`}
-            aria-hidden="true"
-          />
-          <span>{likeCount} likes</span>
-        </span>
-      </div>
+      )}
 
-      {leadingAction}
+      {/* Like: dual-role icon + count + toggle button */}
       <button
         type="button"
         onClick={handleLike}
         disabled={isLoading || likeMutation.isPending}
         aria-pressed={isLiked}
-        aria-label={isLiked ? 'Unlike this post' : 'Like this post'}
-        title={isLiked ? 'Unlike this post' : 'Like this post'}
-        className={`inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-4 py-2 min-h-[40px] rounded-lg border text-sm font-semibold transition disabled:opacity-60 shrink-0 whitespace-nowrap ${
+        aria-label={likeLabel}
+        title={likeLabel}
+        className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[38px] rounded-lg border text-xs sm:text-sm font-semibold tabular-nums transition disabled:opacity-60 ${
           isLiked
             ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
             : 'border-[#1877F2]/20 bg-[#1877F2]/5 text-[#1877F2] hover:bg-[#1877F2]/10'
         }`}
       >
-        <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} aria-hidden="true" />
-        <span>{isLiked ? 'Liked' : 'Like'}</span>
+        <Heart
+          className={`w-4 h-4 shrink-0 ${isLiked ? 'fill-current text-rose-500' : ''}`}
+          aria-hidden="true"
+        />
+        <span>{likeCount}</span>
       </button>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-1 xl:gap-2 shrink-0 max-w-full">
-          {actions}
-        </div>
-      )}
+
+      {actions}
     </div>
   );
 }

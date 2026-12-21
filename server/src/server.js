@@ -5,7 +5,7 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
 
 const app = require('./app');
-const { testConnection } = require('./config/database');
+const { sequelize, testConnection } = require('./config/database');
 const { initSocket } = require('./config/socket');
 const registerChatHandlers = require('./sockets/chatSocket');
 const registerPostHandlers = require('./sockets/postSocket');
@@ -22,9 +22,9 @@ const startServer = async () => {
   }
 
   const server = http.createServer(app);
-  initSocket(server, (io, socket) => {
-    registerChatHandlers(io, socket);
-    registerPostHandlers(io, socket);
+  const io = initSocket(server, (socketIo, socket) => {
+    registerChatHandlers(socketIo, socket);
+    registerPostHandlers(socketIo, socket);
   });
 
   server.listen(PORT, '0.0.0.0', () => {
@@ -39,11 +39,38 @@ const startServer = async () => {
     }
   });
 
+  let shuttingDown = false;
   const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log(`${signal} received. Shutting down gracefully...`);
-    server.close(() => {
+
+    const forceTimer = setTimeout(() => {
+      console.error('Graceful shutdown timed out. Forcing exit.');
+      process.exit(1);
+    }, 10000);
+    forceTimer.unref();
+
+    const closeDbAndExit = async () => {
+      try {
+        await sequelize.close();
+      } catch (err) {
+        console.error('Error closing database connection:', err.message);
+      }
       process.exit(0);
-    });
+    };
+
+    if (io) {
+      io.close(() => {
+        server.close(() => {
+          void closeDbAndExit();
+        });
+      });
+    } else {
+      server.close(() => {
+        void closeDbAndExit();
+      });
+    }
   };
 
   process.on('SIGTERM', () => shutdown('SIGTERM'));

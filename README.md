@@ -27,6 +27,12 @@ npm test
 npm run dev
 ```
 
+`npm run db:seed` is intended for a local development database. Set `SEED_ADMIN_EMAIL`,
+`SEED_ADMIN_PASSWORD`, and `SEED_SAMPLE_USERS_PASSWORD` in the ignored `server/.env` file
+before seeding. Use unique, strong passwords and never commit them. Sample users and sample
+content are seeded only when `NODE_ENV=development`; provision a production administrator
+through a deliberate one-time process using unique credentials.
+
 ### Frontend (`client/`)
 ```powershell
 cd client
@@ -36,7 +42,7 @@ npm run dev
 
 ## Deployment (Vercel + Render + Neon)
 
-1. **Neon PostgreSQL:** Provision a Neon database and copy the pooled connection string (`?sslmode=require`) into `DATABASE_URL`. Set `DATABASE_URL_UNPOOLED` to the direct connection string for running migrations.
+1. **Neon PostgreSQL:** Provision a Neon database and copy the pooled connection string (`?sslmode=verify-full`) into `DATABASE_URL`. Set `DATABASE_URL_UNPOOLED` to the direct connection string for running migrations.
 2. **Render (Backend):** Deploy using `render.yaml` (root directory `server`, build `npm install && npm run db:migrate`, start `npm start`, health check `/api/health`) and set `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL`, and Cloudinary environment variables.
 3. **Vercel (Frontend):** Deploy `client/` and set `VITE_API_BASE_URL`, `VITE_SOCKET_URL`, and `VITE_SITE_URL`.
 

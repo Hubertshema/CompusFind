@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { FeedSkeleton } from './components/skeletons';
+import ErrorBoundary from './components/common/ErrorBoundary';
 import MainLayout from './layouts/MainLayout';
 import ProtectedRoute from './routes/ProtectedRoute';
 import NotFoundPage from './pages/NotFoundPage';
@@ -25,11 +26,12 @@ const TermsPage = lazy(() => import('./pages/Terms/TermsPage'));
 const FeedbackPage = lazy(() => import('./pages/Feedback/FeedbackPage'));
 const AdminFeedbackPage = lazy(() => import('./pages/Admin/AdminFeedbackPage'));
 
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+
 export default function App() {
-  return (
+  const router = (
     <BrowserRouter>
-      <Suspense fallback={<FeedSkeleton count={2} />}>
-        <Routes>
+      <Routes>
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/lost" element={<LostItemsPage />} />
@@ -42,7 +44,14 @@ export default function App() {
             <Route path="/feedback" element={<FeedbackPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/change-password" element={<ChangePasswordPage />} />
+            <Route
+              path="/change-password"
+              element={
+                <ProtectedRoute>
+                  <ChangePasswordPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/create"
@@ -109,10 +118,19 @@ export default function App() {
               }
             />
 
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </BrowserRouter>
+  );
+
+  return (
+    <ErrorBoundary>
+      {googleClientId ? (
+        <GoogleOAuthProvider clientId={googleClientId}>{router}</GoogleOAuthProvider>
+      ) : (
+        router
+      )}
+    </ErrorBoundary>
   );
 }

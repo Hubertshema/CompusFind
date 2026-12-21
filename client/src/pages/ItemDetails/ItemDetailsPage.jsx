@@ -12,10 +12,11 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ItemCardSkeleton } from '../../components/skeletons';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import SEOHead from '../../components/SEOHead';
 import { ITEM_STATUSES, STATUS_BADGE_CLASSES, TYPE_BADGE_CLASSES } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +24,7 @@ import { claimService } from '../../services/claimService';
 import { itemService } from '../../services/itemService';
 import { connectSocket } from '../../services/socketService';
 import PostEngagement from '../../components/items/PostEngagement';
+import { recordedPostViewIds } from '../../hooks/useTrackPostView';
 import { updatePostEngagementCache } from '../../utils/postEngagement';
 import {
   formatDate,
@@ -37,9 +39,9 @@ export default function ItemDetailsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAuthenticated, isAdmin, isLoading: isAuthLoading } = useAuth();
-  const recordedViews = useRef(new Set());
 
   const [showClaimForm, setShowClaimForm] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [claimDesc, setClaimDesc] = useState('');
   const [verificationDetails, setVerificationDetails] = useState('');
 
@@ -49,8 +51,8 @@ export default function ItemDetailsPage() {
   });
 
   useEffect(() => {
-    if (!item || isAuthLoading || recordedViews.current.has(id)) return;
-    recordedViews.current.add(id);
+    if (!item || isAuthLoading || recordedPostViewIds.has(id)) return;
+    recordedPostViewIds.add(id);
 
     if (item.userId === user?.id) return;
 
@@ -62,7 +64,7 @@ export default function ItemDetailsPage() {
         }));
       })
       .catch((error) => {
-        recordedViews.current.delete(id);
+        recordedPostViewIds.delete(id);
         toast.error(getApiErrorMessage(error));
       });
   }, [id, item?.id, item?.userId, isAuthLoading, queryClient, user?.id]);
@@ -302,10 +304,9 @@ export default function ItemDetailsPage() {
                   to={`/messages?itemId=${item.id}&userId=${item.userId}`}
                   aria-label="Message reporter"
                   title="Message reporter"
-                  className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center px-2.5 py-2 min-h-[38px] rounded-lg bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] transition"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Message</span>
                 </Link>
                 {isAuthenticated && ['OPEN', 'CLAIMED'].includes(item.status) && (
                   <button
@@ -313,10 +314,9 @@ export default function ItemDetailsPage() {
                     onClick={() => setShowClaimForm((prev) => !prev)}
                     aria-label="Submit ownership claim"
                     title="Submit ownership claim"
-                    className="inline-flex items-center justify-center gap-1 xl:gap-1.5 px-1.5 xl:px-3 py-2 min-h-[40px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+                    className="flex-1 inline-flex items-center justify-center px-2.5 py-2 min-h-[38px] rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition"
                   >
                     <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Claim</span>
                   </button>
                 )}
               </>
@@ -355,11 +355,7 @@ export default function ItemDetailsPage() {
                 <button
                   type="button"
                   disabled={deleteMutation.isPending}
-                  onClick={() => {
-                    if (window.confirm('Are you sure you want to delete this report?')) {
-                      deleteMutation.mutate();
-                    }
-                  }}
+                  onClick={() => setConfirmDeleteOpen(true)}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-rose-50 hover:bg-rose-100 text-sm font-semibold text-rose-600"
                 >
                   <Trash2 className="w-4 h-4 shrink-0" />
@@ -509,6 +505,15 @@ export default function ItemDetailsPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title="Delete item report?"
+        message="This will permanently remove the report and its photos. This action cannot be undone."
+        confirmLabel="Delete Report"
+        isPending={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate()}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </div>
   );
 }

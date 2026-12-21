@@ -26,6 +26,13 @@ const SAMPLE_STUDENTS = [
 
 module.exports = {
   async up(queryInterface) {
+    if (process.env.NODE_ENV !== 'development') return;
+
+    const sampleUsersPassword = process.env.SEED_SAMPLE_USERS_PASSWORD;
+    if (!sampleUsersPassword || !sampleUsersPassword.trim()) {
+      throw new Error('SEED_SAMPLE_USERS_PASSWORD must be explicitly configured.');
+    }
+
     const campuses = await queryInterface.sequelize.query(
       `SELECT id FROM campuses WHERE code = 'MAIN' LIMIT 1`,
       { type: queryInterface.sequelize.QueryTypes.SELECT }
@@ -44,7 +51,7 @@ module.exports = {
     );
 
     const existingEmails = new Set(existing.map((row) => row.email));
-    const passwordHash = await bcrypt.hash('Student@123', 12);
+    const passwordHash = await bcrypt.hash(sampleUsersPassword, 12);
     const now = new Date();
 
     const toInsert = SAMPLE_STUDENTS.filter((s) => !existingEmails.has(s.email)).map((s) => ({
@@ -67,6 +74,8 @@ module.exports = {
   },
 
   async down(queryInterface) {
+    if (process.env.NODE_ENV !== 'development') return;
+
     await queryInterface.bulkDelete('users', {
       email: SAMPLE_STUDENTS.map((s) => s.email),
     });

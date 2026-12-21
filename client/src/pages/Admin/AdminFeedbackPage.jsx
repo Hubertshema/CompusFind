@@ -77,26 +77,28 @@ function FeedbackTrend({ rows }) {
   const max = Math.max(1, ...days.map((day) => day.count));
 
   return (
-    <div className="grid grid-cols-7 gap-x-1.5 gap-y-2">
-      {days.map((day) => (
-        <div key={day.date} className="flex min-w-0 flex-col items-center gap-1">
-          <div
-            className="flex h-20 w-full items-end justify-center rounded-t bg-[#F0F2F5]"
-            title={`${day.count} submissions`}
-          >
+    <div className="overflow-x-auto no-scrollbar">
+      <div className="grid min-w-[260px] grid-cols-7 gap-x-1.5 gap-y-2">
+        {days.map((day) => (
+          <div key={day.date} className="flex min-w-0 flex-col items-center gap-1">
             <div
-              className="w-full rounded-t bg-[#1877F2]"
-              style={{ height: `${day.count ? Math.max(5, (day.count / max) * 100) : 0}%` }}
-            />
+              className="flex h-20 w-full items-end justify-center rounded-t bg-[#F0F2F5]"
+              title={`${day.count} submissions`}
+            >
+              <div
+                className="w-full rounded-t bg-[#1877F2]"
+                style={{ height: `${day.count ? Math.max(5, (day.count / max) * 100) : 0}%` }}
+              />
+            </div>
+            <span className="text-[9px] text-[#65676B] whitespace-nowrap">
+              {new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, {
+                month: 'numeric',
+                day: 'numeric',
+              })}
+            </span>
           </div>
-          <span className="text-[9px] text-[#65676B]">
-            {new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, {
-              month: 'numeric',
-              day: 'numeric',
-            })}
-          </span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

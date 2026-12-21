@@ -15,6 +15,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { DashboardSkeleton } from '../../components/skeletons';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { adminService } from '../../services/adminService';
 import { itemService } from '../../services/itemService';
 import { formatRelativeTime, getApiErrorMessage } from '../../utils/formatters';
@@ -33,6 +34,7 @@ export default function AdminPage() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCampusName, setNewCampusName] = useState('');
   const [newCampusCode, setNewCampusCode] = useState('');
+  const [itemToDelete, setItemToDelete] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: statsData, isLoading: loadingStats } = useQuery({
@@ -83,6 +85,7 @@ export default function AdminPage() {
     mutationFn: (id) => itemService.remove(id),
     onSuccess: () => {
       toast.success('Item deleted');
+      setItemToDelete(null);
       queryClient.invalidateQueries({ queryKey: ['admin-items'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
     },
@@ -325,11 +328,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 aria-label={`Delete ${item.title}`}
-                onClick={() => {
-                  if (window.confirm('Delete this report?')) {
-                    deleteItemMutation.mutate(item.id);
-                  }
-                }}
+                onClick={() => setItemToDelete(item)}
                 className="p-2.5 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 shrink-0 transition"
               >
                 <Trash2 className="w-4 h-4" />
@@ -484,6 +483,19 @@ export default function AdminPage() {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(itemToDelete)}
+        title="Delete item report?"
+        message={
+          itemToDelete
+            ? `Permanently delete "${itemToDelete.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Report"
+        isPending={deleteItemMutation.isPending}
+        onConfirm={() => itemToDelete && deleteItemMutation.mutate(itemToDelete.id)}
+        onCancel={() => setItemToDelete(null)}
+      />
     </div>
   );
 }
