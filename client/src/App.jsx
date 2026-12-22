@@ -20,6 +20,7 @@ const AdminPage = lazy(() => import('./pages/Admin/AdminPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/Authentication/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/Authentication/ResetPasswordPage'));
 const ChangePasswordPage = lazy(() => import('./pages/Profile/ChangePasswordPage'));
+const AboutPage = lazy(() => import('./pages/About/AboutPage'));
 const HelpPage = lazy(() => import('./pages/Help/HelpPage'));
 const PrivacyPage = lazy(() => import('./pages/Privacy/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/Terms/TermsPage'));
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="/found" element={<FoundItemsPage />} />
             <Route path="/items/:id" element={<ItemDetailsPage />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/help" element={<HelpPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />

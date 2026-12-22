@@ -25,6 +25,11 @@ const PAGE_METADATA = {
     description: 'Sign in to CampusFind to manage reports and contact students.',
     noindex: true,
   },
+  '/about': {
+    title: 'About CampusFind',
+    description:
+      'Learn about CampusFind, our mission to reunite campus communities with lost belongings through verified claims, real-time updates, and safe handovers.',
+  },
   '/help': {
     title: 'Help and FAQs',
     description:

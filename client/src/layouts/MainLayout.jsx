@@ -37,7 +37,7 @@ export default function MainLayout() {
   const isItemDetailsRoute = /^\/items\/[^/]+\/?$/.test(location.pathname);
   const isKnownRoute =
     location.pathname === '/' ||
-    /^\/(lost|found|auth|forgot-password|reset-password|change-password|help|privacy|terms|create|my-reports|profile|messages|notifications|feedback|admin)\/?$/.test(
+    /^\/(lost|found|auth|forgot-password|reset-password|change-password|about|help|privacy|terms|create|my-reports|profile|messages|notifications|feedback|admin)\/?$/.test(
       location.pathname
     ) ||
     /^\/admin\/feedback\/?$/.test(location.pathname) ||
@@ -439,6 +439,9 @@ export default function MainLayout() {
             © {new Date().getFullYear()} CampusFind · Campus Lost &amp; Found
           </p>
           <nav aria-label="Help and policies" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link to="/about" className="text-[#65676B] hover:text-[#1877F2] hover:underline">
+              About
+            </Link>
             <Link to="/help" className="text-[#65676B] hover:text-[#1877F2] hover:underline">
               Help
             </Link>
