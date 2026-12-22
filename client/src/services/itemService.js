@@ -6,7 +6,11 @@ export const itemService = {
       Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
     );
     const { data } = await api.get('/items', { params: cleanParams });
-    return data.data;
+    const payload = data?.data;
+    if (!payload || !Array.isArray(payload.items)) {
+      throw new Error('Invalid items response from server');
+    }
+    return payload;
   },
 
   async listMy(params = {}) {

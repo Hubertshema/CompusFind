@@ -56,7 +56,7 @@ function prependItemsToInfiniteData(oldData, newItems) {
 
   const existingIds = new Set();
   for (const page of oldData.pages) {
-    for (const item of page.items || []) {
+    for (const item of page?.items || []) {
       if (item?.id) existingIds.add(item.id);
     }
   }
@@ -65,9 +65,10 @@ function prependItemsToInfiniteData(oldData, newItems) {
   if (uniqueNew.length === 0) return oldData;
 
   const [firstPage, ...restPages] = oldData.pages;
+  if (!firstPage) return oldData;
   const updatedFirstPage = {
     ...firstPage,
-    items: [...uniqueNew, ...(firstPage.items || [])],
+    items: [...uniqueNew, ...(firstPage?.items || [])],
     pagination: firstPage.pagination
       ? {
           ...firstPage.pagination,
@@ -143,7 +144,7 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
   });
 
   const items = useMemo(
-    () => dedupeItems((data?.pages || []).flatMap((page) => page.items || [])),
+    () => dedupeItems((data?.pages || []).flatMap((page) => page?.items || [])),
     [data]
   );
 
@@ -240,8 +241,8 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
         return {
           ...oldData,
           pages: oldData.pages.map((page) => ({
-            ...page,
-            items: (page.items || []).map((existing) =>
+            ...(page || {}),
+            items: (page?.items || []).map((existing) =>
               existing.id === item.id ? item : existing
             ),
           })),
@@ -265,8 +266,8 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
         return {
           ...oldData,
           pages: oldData.pages.map((page) => ({
-            ...page,
-            items: (page.items || []).map((existing) =>
+            ...(page || {}),
+            items: (page?.items || []).map((existing) =>
               existing.id === itemId ? item || { ...existing, status } : existing
             ),
           })),
@@ -287,13 +288,13 @@ export default function HomePage({ fixedType = '', title = 'Campus Lost & Found 
         if (!oldData?.pages) return oldData;
         let removedCount = 0;
         const nextPages = oldData.pages.map((page, idx) => {
-          const nextItems = (page.items || []).filter((existing) => existing.id !== itemId);
-          removedCount += (page.items || []).length - nextItems.length;
+          const nextItems = (page?.items || []).filter((existing) => existing.id !== itemId);
+          removedCount += (page?.items || []).length - nextItems.length;
           return {
-            ...page,
+            ...(page || {}),
             items: nextItems,
             pagination:
-              idx === 0 && page.pagination && removedCount > 0
+              idx === 0 && page?.pagination && removedCount > 0
                 ? {
                     ...page.pagination,
                     total: Math.max(0, (page.pagination.total || 0) - 1),

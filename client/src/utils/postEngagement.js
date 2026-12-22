@@ -9,8 +9,8 @@ const updateItems = (data, itemId, patch) => {
     return {
       ...data,
       pages: data.pages.map((page) => ({
-        ...page,
-        items: (page.items || []).map(update),
+        ...(page || {}),
+        items: (page?.items || []).map(update),
       })),
     };
   }

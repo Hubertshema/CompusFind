@@ -25,7 +25,20 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Guard against SPA fallbacks (e.g. Vercel rewriting /api/* to index.html) that return HTML
+    const contentType = String(response.headers?.['content-type'] || '');
+    const isJsonBody = response.data !== null && typeof response.data === 'object';
+    if (!isJsonBody && (contentType.includes('text/html') || typeof response.data === 'string')) {
+      const error = new Error(
+        'The API returned an unexpected response. Check that VITE_API_BASE_URL points to the backend server.'
+      );
+      error.response = response;
+      error.config = response.config;
+      return Promise.reject(error);
+    }
+    return response;
+  },
   (error) => {
     const status = error?.response?.status;
     const url = error?.config?.url || '';
